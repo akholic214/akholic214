@@ -230,9 +230,13 @@
    * (an accepted unknown has status 'valid'; a rejected one has status 'rejected').
    * Returns { playerId: points } and marks shared answers.
    */
-  function scoreCategory(results) {
+  function scoreCategory(results, opts) {
     var ids = Object.keys(results);
     var count = {};
+    var validPlayers = 0;
+    ids.forEach(function (id) { if (isValid(results[id])) validPlayers++; });
+    // optional house rule: 15 points when you are the only player with a good answer
+    var lonely = !!(opts && opts.soloBonus) && ids.length > 1 && validPlayers === 1;
     ids.forEach(function (id) {
       var r = results[id];
       if (isValid(r)) count[r.canonical] = (count[r.canonical] || 0) + 1;
@@ -243,21 +247,21 @@
       var r = results[id];
       if (!isValid(r)) { points[id] = 0; shared[id] = false; return; }
       var n = count[r.canonical];
-      points[id] = n > 1 ? 5 : 10;
+      points[id] = n > 1 ? 5 : (lonely ? 15 : 10);
       shared[id] = n > 1;
     });
     return { points: points, shared: shared };
   }
 
   /* Score a whole round. answers: { playerId: { cat: evaluation } } */
-  function scoreRound(answers) {
+  function scoreRound(answers, opts) {
     var ids = Object.keys(answers);
     var out = {};
     ids.forEach(function (id) { out[id] = { cells: {}, total: 0 }; });
     CATEGORIES.forEach(function (c) {
       var per = {};
       ids.forEach(function (id) { per[id] = answers[id][c.id] || { status: 'blank' }; });
-      var sc = scoreCategory(per);
+      var sc = scoreCategory(per, opts);
       ids.forEach(function (id) {
         out[id].cells[c.id] = { points: sc.points[id], shared: sc.shared[id] };
         out[id].total += sc.points[id];
@@ -273,6 +277,23 @@
       if (r && r.scores && r.scores[playerId]) t += r.scores[playerId].total;
     }
     return t;
+  }
+
+  /* Canonical entries of a category that start with a letter (used by the robot player). */
+  function entriesForLetter(lib, cat, letter) {
+    if (!lib.__byLetter) lib.__byLetter = {};
+    var cache = lib.__byLetter[cat];
+    if (!cache) {
+      cache = {};
+      var map = lib[cat];
+      if (map) map.forEach(function (entry) {
+        if (entry.t !== entry.c) return;
+        var l = firstLetter(stripGeneric(normalise(entry.c), cat));
+        (cache[l] = cache[l] || []).push(entry.c);
+      });
+      lib.__byLetter[cat] = cache;
+    }
+    return cache[letter] || [];
   }
 
   /* Letters available for a game. */
@@ -299,6 +320,7 @@
     scoreCategory: scoreCategory,
     scoreRound: scoreRound,
     sumTotals: sumTotals,
+    entriesForLetter: entriesForLetter,
     letterPool: letterPool
   };
 });

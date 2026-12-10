@@ -39,10 +39,10 @@ async function twoPlayerGame(browser, url) {
   await H.joinRoom(guest, 'Oaspete', code);
   await host.waitForFunction(() => document.querySelectorAll('#lobby-players li').length === 2);
   await guest.waitForFunction(() => document.querySelectorAll('#lobby-players li').length === 2);
-  check(await guest.$eval('#set-round', (s) => s.disabled), 'guest settings are read-only');
-  await host.selectOption('#set-round', '60');
-  await host.selectOption('#set-grace', '5');
-  await guest.waitForFunction(() => document.querySelector('#set-grace').value === '5');
+  check(await guest.$eval('#set-round-60', (s) => s.disabled), 'guest settings are read-only');
+  await H.setOption(host, 'round', '60');
+  await H.setOption(host, 'grace', '5');
+  await guest.waitForFunction(() => document.getElementById('set-grace-5').checked && document.getElementById('set-round-60').checked);
   check(true, 'settings synced to guest');
   await host.click('#btn-start');
 
@@ -212,12 +212,68 @@ async function threePlayerRound(browser, url) {
   await ctx.close();
 }
 
+async function robotGame(browser, url) {
+  console.log('\n== Game against the robot (no network) ==');
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const page = await ctx.newPage();
+  const errors = [];
+  page.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
+  page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+  await page.goto(url + '?transport=local&rounds=2');
+  await page.evaluate(() => { localStorage.clear(); sessionStorage.clear(); });
+  await page.fill('#player-name', 'Paul');
+  await page.click('.avatar-opt >> nth=1');
+  await page.click('#btn-solo');
+  await page.waitForSelector('#screen-lobby.active');
+  check((await page.$$('#lobby-players li')).length === 2, 'solo lobby has the player and a robot');
+  check(await page.$eval('#code-card', (c) => c.style.display === 'none'), 'no room code in a robot game');
+  await H.setOption(page, 'bot', 'greu');
+  await H.setOption(page, 'round', '60');
+  await page.click('#set-bonus', { force: true });
+  await page.click('#btn-start');
+  for (let round = 0; round < 2; round++) {
+    const L = await H.currentLetter(page);
+    await H.typeAnswers(page, { tari: H.validWord('tari', L, 0), orase: H.validWord('orase', L, 0), munti: H.unknownWord(L, 'r' + round) });
+    // wait until the robot has written something, visible as progress dots
+    await page.waitForFunction(() => document.querySelectorAll('#opp-status .dots i.on').length > 0 || document.querySelector('#opp-status .chip.done'), null, { timeout: 45000 });
+    check(true, 'robot progress is visible during the round');
+    await H.pressGata(page, true);
+    await page.waitForSelector('#screen-results.active', { timeout: 20000 });
+    await H.waitForAnimation(page);
+    const st = await page.evaluate(() => window.__tomapantDev.getState());
+    const r = st.rounds[round];
+    const mine = r.scores.p1, bot = r.scores.b1;
+    check(mine.cells.munti.points >= 10 && mine.cells.munti.reason.startsWith('acceptat de Robi'), 'robot accepts the unknown word: ' + mine.cells.munti.reason);
+    const botValid = Object.values(bot.cells).filter((c) => c.points > 0).length;
+    check(botValid >= 1 && Object.values(r.evals.b1).every((e) => e.status === 'valid' || e.status === 'blank'), 'robot answers are all dictionary words (' + botValid + ' scored)');
+    const sum = (cells) => Object.values(cells).reduce((a, c) => a + c.points, 0);
+    check(mine.total === sum(mine.cells) && bot.total === sum(bot.cells), 'totals add up for both sheets');
+    const lonely = Object.keys(mine.cells).filter((k) => mine.cells[k].points > 0 && bot.cells[k].points === 0);
+    check(lonely.every((k) => mine.cells[k].points === 15), 'bonus rule gives 15 where only one answer is good');
+    await page.click('#btn-next-round');
+  }
+  await page.waitForSelector('#screen-gameover.active');
+  check((await page.$$('#podium .pod')).length === 2, 'podium shows both players');
+  check((await page.$$('#awards .award')).length >= 1, 'awards are shown');
+  await page.click('#screen-gameover .react >> nth=0');
+  check(await page.$('#fx .float') !== null, 'reaction floats on screen');
+  // refresh in the middle of a robot game resumes it
+  await page.click('#btn-rematch');
+  await H.currentLetter(page);
+  await page.reload();
+  await page.waitForSelector('#screen-round.active', { timeout: 15000 });
+  check((await page.evaluate(() => window.__tomapantDev.getState().solo)) === true, 'robot game resumes after a refresh');
+  check(errors.length === 0, 'no console errors (' + errors.slice(0, 3).join(' / ') + ')');
+  await ctx.close();
+}
+
 (async () => {
   const { server, url } = await H.startServer();
   const browser = await chromium.launch();
   try {
     await twoPlayerGame(browser, url);
     await threePlayerRound(browser, url);
+    await robotGame(browser, url);
   } catch (e) { failures++; console.log('  ERROR: ' + (e.stack || e)); }
   await browser.close(); server.close();
   console.log(failures ? `\nE2E: ${failures} failure(s)` : '\nE2E: all checks passed');

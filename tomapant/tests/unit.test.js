@@ -152,6 +152,21 @@ test('round Total equals the sum of its seven cells; Total general equals the su
   assert.equal(E.sumTotals(rounds, 'p2'), r1.p2.total + r2.p2.total);
 });
 
+test('optional bonus: 15 points when only one player has a good answer', () => {
+  const v = (c) => ({ status: 'valid', canonical: c });
+  assert.deepEqual(E.scoreCategory({ a: v('x'), b: { status: 'blank' }, c: { status: 'rejected' } }, { soloBonus: true }).points, { a: 15, b: 0, c: 0 });
+  assert.deepEqual(E.scoreCategory({ a: v('x'), b: v('y') }, { soloBonus: true }).points, { a: 10, b: 10 });
+  assert.deepEqual(E.scoreCategory({ a: v('x'), b: v('x') }, { soloBonus: true }).points, { a: 5, b: 5 });
+  assert.deepEqual(E.scoreCategory({ a: v('x'), b: { status: 'blank' } }).points, { a: 10, b: 0 });
+});
+
+test('robot word index returns only entries that start with the letter', () => {
+  const words = E.entriesForLetter(LIB, 'animale', 'L');
+  assert.ok(words.length >= 40 && words.includes('lup'));
+  words.slice(0, 50).forEach((w) => assert.equal(E.evaluate(LIB, 'animale', 'L', w).status, 'valid', w));
+  assert.ok(E.entriesForLetter(LIB, 'ape', 'N').includes('Marea Neagră'));
+});
+
 test('library build is fast', () => {
   assert.ok(LIB.__buildMs < 1500, 'build took ' + LIB.__buildMs + ' ms in Node');
 });

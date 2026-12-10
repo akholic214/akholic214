@@ -18,6 +18,7 @@ async function run(browser, url, vp, scheme) {
   await host.goto(url + '?transport=local&rounds=3'); await host.evaluate(() => { localStorage.clear(); });
   await guest.goto(url + '?transport=local&rounds=3');
   await host.fill('#player-name', 'Paul');
+  await host.waitForTimeout(1000);
   await shoot(host, `${tag}-1-start`);
   const code = await H.createRoom(host, 'Paul');
   await H.joinRoom(guest, 'Andrei', code);
@@ -25,6 +26,9 @@ async function run(browser, url, vp, scheme) {
   await shoot(host, `${tag}-2-lobby`);
   await shoot(guest, `${tag}-2-lobby-guest`);
   await host.click('#btn-start');
+  await host.waitForSelector('#preround', { state: 'visible' });
+  await host.waitForTimeout(2500);
+  await shoot(host, `${tag}-2b-letter-draw`);
   const words = (L, n) => ({ tari: H.validWord('tari', L, n), orase: H.validWord('orase', L, n), munti: H.validWord('munti', L, n), ape: H.validWord('ape', L, n), plante: H.validWord('plante', L, n), animale: H.validWord('animale', L, n), nume: H.validWord('nume', L, n) });
   // round 1 and 2: quick
   for (let r = 0; r < 2; r++) {
@@ -35,6 +39,7 @@ async function run(browser, url, vp, scheme) {
     await H.pressGata(host, false); await H.pressGata(guest, true);
     if (r === 1) {
       await host.waitForSelector('#screen-review.active');
+      await host.waitForTimeout(500);
       await shoot(host, `${tag}-5-review`);
       await H.review(host, {});
     }
@@ -61,6 +66,14 @@ async function run(browser, url, vp, scheme) {
   await host.waitForTimeout(1200);
   await shoot(host, `${tag}-7-gameover`, true);
   await shoot(guest, `${tag}-7-gameover-guest`);
+  // robot lobby
+  const solo = await ctx.newPage();
+  await solo.goto(url + '?transport=local');
+  await solo.evaluate(() => sessionStorage.clear());
+  await solo.goto(url + '?transport=local');
+  await solo.fill('#player-name', 'Paul'); await solo.click('#btn-solo');
+  await solo.waitForSelector('#screen-lobby.active'); await solo.waitForTimeout(400);
+  await shoot(solo, `${tag}-8-robot-lobby`, true);
   await ctx.close();
 }
 

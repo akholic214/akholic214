@@ -36,7 +36,7 @@ function check(cond, msg) { if (!cond) { failures++; console.log('  FAIL: ' + ms
     await stray.fill('#player-name', 'Rătăcit'); await stray.fill('#join-code', 'ZZZZ9'); await stray.click('#btn-join');
     await stray.waitForFunction(() => document.getElementById('start-error').style.display !== 'none', null, { timeout: 30000 });
     check((await stray.textContent('#start-error')).includes('Camera nu există'), 'missing room error: ' + (await stray.textContent('#start-error')));
-    await host.selectOption('#set-grace', '5');
+    await H.setOption(host, 'grace', '5');
     await host.click('#btn-start');
     const pages = [host, guest, third];
     for (let round = 0; round < 2; round++) {

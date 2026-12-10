@@ -11,6 +11,16 @@ Jocul clasic cu foaia de hârtie (Țări, Orașe, Munți, Ape, Plante, Animale, 
 
 Conexiunea este directă între telefoane (WebRTC prin PeerJS). Singurele servere folosite sunt serverul public de semnalizare PeerJS și servere STUN publice. Unele rețele mobile blochează conexiunile directe; în acest caz încercați pe Wi-Fi.
 
+## Ce mai știe jocul
+
+- **Joc cu robotul**: un singur telefon, fără internet. Robotul are trei niveluri și poate fi adăugat și într-o cameră cu prieteni.
+- **Tragerea literei**: litera se învârte și cade înainte să pornească ceasul.
+- **Personaje**, progresul adversarilor în timp real, reacții cu emoji, podium și premii la final, „Trimite rezultatul”.
+- **Bonus opțional**: 15 puncte când ești singurul cu un răspuns bun la o rubrică.
+- Ziua arată ca un caiet de matematică, noaptea ca o tablă cu cretă (după tema telefonului).
+
+Fonturile Baloo 2 și Patrick Hand (licență SIL OFL) sunt incluse în fișier, nu se descarcă nimic.
+
 ## Structura proiectului
 
 - `tomapant.html`: fișierul final, gata de folosit (generat de `npm run build`).

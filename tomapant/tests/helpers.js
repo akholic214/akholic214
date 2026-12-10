@@ -58,8 +58,11 @@ async function joinRoom(page, name, code) {
 }
 async function currentLetter(page) {
   await page.waitForSelector('#screen-round.active');
+  // the letter is drawn first; typing opens when the tile is marked ready
+  await page.waitForSelector('#round-letter[data-ready="1"]', { timeout: 20000 });
   return (await page.textContent('#round-letter')).trim();
 }
+async function setOption(page, group, value) { await page.click('label:has(#set-' + group + '-' + value + ')'); }
 async function typeAnswers(page, answers) {
   for (const cat of CATS) {
     const v = answers[cat] || '';
@@ -105,4 +108,4 @@ async function readSheet(page, container, playerId) {
 }
 async function waitForAnimation(page) { await page.waitForTimeout(3200); }
 
-module.exports = { CATS, startServer, validWord, otherLetterWord, unknownWord, createRoom, joinRoom, currentLetter, typeAnswers, pressGata, review, readSheet, waitForAnimation, HTML };
+module.exports = { CATS, setOption, startServer, validWord, otherLetterWord, unknownWord, createRoom, joinRoom, currentLetter, typeAnswers, pressGata, review, readSheet, waitForAnimation, HTML };

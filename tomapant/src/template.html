@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
-<meta name="theme-color" content="#f6f1e9" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#17151a" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#fbf6e9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#16302a" media="(prefers-color-scheme: dark)">
 <title>Țomapant</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23c2410c'/%3E%3Ctext x='32' y='46' font-size='40' font-family='sans-serif' font-weight='900' fill='white' text-anchor='middle'%3EȚ%3C/text%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='3' y='3' width='58' height='58' rx='14' fill='%23e63946' stroke='%231c2b4a' stroke-width='5'/%3E%3Ctext x='32' y='47' font-size='40' font-family='sans-serif' font-weight='900' fill='white' text-anchor='middle'%3EȚ%3C/text%3E%3C/svg%3E">
 <style>
 /*__CSS__*/
 </style>
@@ -15,81 +15,110 @@
 <body>
 <div id="app">
 
+  <!-- ============ START ============ -->
   <section id="screen-start" class="screen active">
-    <div class="brand">
-      <h1>Țomapant</h1>
-      <div class="sub">Țări, Orașe, Munți, Ape, Plante, Animale, Nume, Total</div>
-    </div>
-    <div class="start-grid">
-      <div class="card stack">
+    <header class="hero">
+      <h1 class="logo" aria-label="Țomapant">
+        <span class="tile t-tari" aria-hidden="true">Ț<i>🌍</i></span><span class="tile t-orase" aria-hidden="true">O<i>🏙️</i></span><span class="tile t-munti" aria-hidden="true">M<i>⛰️</i></span><span class="tile t-ape" aria-hidden="true">A<i>🌊</i></span><span class="tile t-plante" aria-hidden="true">P<i>🌿</i></span><span class="tile t-animale" aria-hidden="true">A<i>🐾</i></span><span class="tile t-nume" aria-hidden="true">N<i>🙂</i></span><span class="tile t-total" aria-hidden="true">T<i>∑</i></span>
+      </h1>
+      <p class="tagline">Țări, Orașe, Munți, Ape, Plante, Animale, Nume, Total</p>
+    </header>
+
+    <div class="start-wrap">
+      <div class="card stack who">
         <div>
           <label class="field" for="player-name">Numele tău</label>
-          <input class="input" id="player-name" maxlength="24" autocomplete="nickname" placeholder="Cum te cheamă?">
+          <input class="input hand" id="player-name" maxlength="24" autocomplete="nickname" placeholder="Cum te cheamă?">
         </div>
+        <div>
+          <div class="field" id="avatar-label">Alege-ți personajul</div>
+          <div class="avatars" id="avatar-picker" role="radiogroup" aria-labelledby="avatar-label"></div>
+        </div>
+      </div>
+
+      <div class="start-actions">
         <button class="btn primary big" id="btn-create" type="button">Creează o cameră</button>
-        <div class="row">
+        <div class="card join-card">
+          <label class="field" for="join-code">Codul camerei</label>
+          <div class="join-row">
+            <input class="input code" id="join-code" maxlength="5" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" placeholder="ABCDE">
+            <button class="btn dark" id="btn-join" type="button">Intră într-o cameră</button>
+          </div>
+        </div>
+        <button class="btn yellow big" id="btn-solo" type="button"><span aria-hidden="true">🤖</span> Joacă cu robotul</button>
+        <div id="start-error" class="notice error" style="display:none" role="alert"></div>
+        <div class="row center-row">
           <button class="btn ghost" id="btn-help" type="button">Cum se joacă</button>
           <button class="btn ghost" id="btn-resume" type="button" style="display:none">Reia jocul</button>
         </div>
       </div>
-      <div class="card stack">
-        <div>
-          <label class="field" for="join-code">Codul camerei</label>
-          <input class="input code" id="join-code" maxlength="5" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" placeholder="ABCDE">
-        </div>
-        <button class="btn primary big" id="btn-join" type="button">Intră într-o cameră</button>
-        <div id="start-error" class="notice error" style="display:none" role="alert"></div>
-      </div>
     </div>
-    <p class="center muted small" style="margin-top:16px">2 până la 5 jucători, fiecare pe telefonul lui. Fără cont, fără instalare.</p>
+    <p class="center muted small foot">2 până la 5 jucători, fiecare pe telefonul lui. Fără cont, fără instalare.</p>
   </section>
 
+  <!-- ============ LOBBY ============ -->
   <section id="screen-lobby" class="screen">
-    <div class="topbar"><span class="brand-small">Țomapant</span><button class="btn ghost" id="lobby-leave" type="button">Ieși</button></div>
-    <div class="start-grid">
-      <div class="card stack">
-        <h2>Codul camerei</h2>
-        <div class="room-code" id="room-code" aria-live="polite">·····</div>
-        <p class="muted small center">Trimite-i codul prietenului tău</p>
-        <div class="row">
-          <button class="btn" id="btn-copy-code" type="button">Copiază codul</button>
-          <button class="btn" id="btn-share-link" type="button" style="display:none">Trimite linkul</button>
+    <div class="topbar"><span class="brand-small"><span class="mini-tile">Ț</span>omapant</span><button class="btn ghost small-btn" id="lobby-leave" type="button">Ieși</button></div>
+    <div class="two-col">
+      <div class="stack">
+        <div class="card stack" id="code-card">
+          <h2>Codul camerei</h2>
+          <div class="room-code" id="room-code" aria-live="polite"></div>
+          <p class="muted center">Trimite-i codul prietenului tău</p>
+          <div class="row center-row">
+            <button class="btn" id="btn-copy-code" type="button">Copiază codul</button>
+            <button class="btn dark" id="btn-share-link" type="button" style="display:none">Trimite linkul</button>
+          </div>
+          <div id="lobby-link" class="small muted center" style="display:none; word-break: break-all"></div>
         </div>
-        <div id="lobby-link" class="small muted" style="display:none; word-break: break-all"></div>
-        <div>
-          <h3>Jucători</h3>
+        <div class="card stack" id="solo-card" style="display:none">
+          <h2><span aria-hidden="true">🤖</span> Joc cu robotul</h2>
+          <p class="muted">Joci pe acest telefon, fără internet. Robotul scrie și el, iar la sfârșit comparați foile.</p>
+        </div>
+        <div class="card stack">
+          <div class="row between"><h2 style="margin:0">Jucători</h2><button class="btn small-btn" id="btn-add-bot" type="button" style="display:none">＋ Robot</button></div>
           <ul class="players" id="lobby-players"></ul>
-          <p class="muted small" id="lobby-wait" style="margin-top:8px">Se așteaptă adversarul...</p>
+          <p class="muted small" id="lobby-wait">Se așteaptă adversarul...</p>
         </div>
       </div>
       <div class="card stack">
         <h2>Setări</h2>
         <div class="settings" id="settings">
-          <div class="set"><label for="set-round">Durata rundei</label>
-            <select id="set-round"><option value="60">60 secunde</option><option value="90">90 secunde</option><option value="120" selected>120 secunde</option><option value="180">180 secunde</option></select></div>
-          <div class="set"><label for="set-grace">Secunde în plus după Gata</label>
-            <select id="set-grace"><option value="5">5</option><option value="10" selected>10</option><option value="15">15</option><option value="20">20</option></select></div>
-          <div class="set"><label for="set-rounds">Număr de runde</label>
-            <select id="set-rounds"><option value="5">5</option><option value="10" selected>10</option><option value="15">15</option><option value="all">Toate literele</option></select></div>
-          <div class="set"><label for="set-hard">Include și literele grele (K, Ș, Ț)</label>
-            <input type="checkbox" id="set-hard"></div>
+          <div class="set"><div class="set-label" id="lab-round">Durata rundei</div>
+            <div class="seg" role="radiogroup" aria-labelledby="lab-round" data-set="round"></div></div>
+          <div class="set"><div class="set-label" id="lab-grace">Secunde în plus după Gata</div>
+            <div class="seg" role="radiogroup" aria-labelledby="lab-grace" data-set="grace"></div></div>
+          <div class="set"><div class="set-label" id="lab-rounds">Număr de runde</div>
+            <div class="seg" role="radiogroup" aria-labelledby="lab-rounds" data-set="rounds"></div></div>
+          <div class="set" id="set-bot-row" style="display:none"><div class="set-label" id="lab-bot">Cât de bun e robotul</div>
+            <div class="seg" role="radiogroup" aria-labelledby="lab-bot" data-set="bot"></div></div>
+          <label class="switch-row" for="set-hard"><span>Include și literele grele (K, Ș, Ț)</span>
+            <span class="switch"><input type="checkbox" id="set-hard"><span class="knob"></span></span></label>
+          <label class="switch-row" for="set-bonus"><span>Bonus: 15 puncte când doar tu ai un răspuns bun</span>
+            <span class="switch"><input type="checkbox" id="set-bonus"><span class="knob"></span></span></label>
         </div>
         <div id="lobby-note" class="notice" style="display:none"></div>
         <button class="btn primary big" id="btn-start" type="button" disabled>Începe jocul</button>
         <p class="muted center" id="lobby-guest-wait" style="display:none">Se așteaptă gazda...</p>
       </div>
     </div>
+    <div class="reactions" data-reactions></div>
   </section>
 
+  <!-- ============ ROUND ============ -->
   <section id="screen-round" class="screen">
     <div class="round-header">
       <div class="inner">
-        <div class="letter-big" id="round-letter" aria-live="polite">A</div>
-        <div>
-          <div class="round-meta"><strong>Runda <span id="round-num">1</span> din <span id="round-total">10</span></strong><br>Litera <strong id="round-letter-text">A</strong> · Total: <strong id="round-grand">0</strong></div>
+        <div class="letter-big" id="round-letter" aria-live="polite">?</div>
+        <div class="round-meta">
+          <div class="round-pill">Runda <span id="round-num">1</span> din <span id="round-total">10</span></div>
+          <div class="round-sub">Litera <strong id="round-letter-text">?</strong> · Total: <strong id="round-grand">0</strong></div>
         </div>
-        <div class="row" style="gap:6px; justify-content:flex-end; flex-wrap: nowrap">
-          <div class="timer" id="timer" aria-live="off">2:00</div>
+        <div class="timer-wrap">
+          <div class="ring" id="ring">
+            <svg viewBox="0 0 64 64" aria-hidden="true"><circle class="ring-bg" cx="32" cy="32" r="27"/><circle class="ring-fg" id="ring-fg" cx="32" cy="32" r="27"/></svg>
+            <div class="timer" id="timer" aria-live="off">2:00</div>
+          </div>
           <button class="btn icon ghost" id="btn-mute" type="button" aria-label="Sunet" title="Sunet">🔔</button>
         </div>
         <div class="opp-status" id="opp-status"></div>
@@ -99,7 +128,7 @@
     <div class="round-layout">
       <div class="stack">
         <form class="fields" id="fields" autocomplete="off" novalidate></form>
-        <button class="btn primary big" id="btn-finish" type="button">Gata!</button>
+        <button class="btn primary big gata" id="btn-finish" type="button">Gata!</button>
         <details class="sheet-panel" id="round-sheet-panel">
           <summary>Foaia de joc</summary>
           <div id="round-sheet"></div>
@@ -109,25 +138,27 @@
     </div>
   </section>
 
+  <!-- ============ REVIEW ============ -->
   <section id="screen-review" class="screen">
-    <div class="topbar"><span class="brand-small">Țomapant</span><span class="muted small" id="review-round-label"></span></div>
-    <div class="start-grid">
+    <div class="topbar"><span class="brand-small"><span class="mini-tile">Ț</span>omapant</span><span class="round-pill" id="review-round-label"></span></div>
+    <div class="two-col">
       <div class="card stack">
         <h2>De verificat</h2>
-        <p class="muted small">Cuvintele adversarului care nu sunt în dicționar. Tu decizi dacă sunt bune.</p>
+        <p class="muted">Cuvintele adversarului care nu sunt în dicționar. Tu decizi dacă sunt bune.</p>
         <div class="review-list" id="review-list"></div>
         <button class="btn ok" id="btn-accept-all" type="button">Acceptă tot</button>
-        <div class="notice" id="review-wait" style="display:none">Se așteaptă verificarea adversarului...</div>
+        <div class="notice wait" id="review-wait" style="display:none">Se așteaptă verificarea adversarului...</div>
       </div>
       <div class="card">
-        <h3>Foaia de joc</h3>
+        <h2>Foaia de joc</h2>
         <div id="review-sheet"></div>
       </div>
     </div>
   </section>
 
+  <!-- ============ RESULTS ============ -->
   <section id="screen-results" class="screen">
-    <div class="topbar"><span class="brand-small">Țomapant</span><span class="muted small" id="results-round-label"></span></div>
+    <div class="topbar"><span class="brand-small"><span class="mini-tile">Ț</span>omapant</span><span class="round-pill" id="results-round-label"></span></div>
     <div class="stack">
       <div class="card stack">
         <h2>Rezultatele rundei</h2>
@@ -135,26 +166,34 @@
         <div id="results-note" class="notice" style="display:none"></div>
         <button class="btn primary big" id="btn-next-round" type="button" style="display:none">Runda următoare</button>
         <p class="muted center" id="results-wait" style="display:none">Se așteaptă gazda...</p>
+        <div class="reactions" data-reactions></div>
       </div>
-      <div class="card">
+      <div class="card sheet-card">
         <div id="results-sheet"></div>
       </div>
     </div>
   </section>
 
+  <!-- ============ GAME OVER ============ -->
   <section id="screen-gameover" class="screen">
-    <div class="topbar"><span class="brand-small">Țomapant</span><span class="muted small">Sfârșitul jocului</span></div>
+    <div class="topbar"><span class="brand-small"><span class="mini-tile">Ț</span>omapant</span><span class="round-pill">Sfârșitul jocului</span></div>
     <div class="stack">
       <div class="card stack">
         <div class="verdict" id="verdict"></div>
-        <div class="totals" id="final-totals"></div>
-        <div class="row">
+        <div class="podium" id="podium"></div>
+        <div class="totals" id="final-totals" style="display:none"></div>
+        <div class="awards" id="awards"></div>
+        <div class="end-actions">
           <button class="btn primary big" id="btn-rematch" type="button" style="display:none">Revanșă</button>
-          <p class="muted center" id="gameover-wait" style="display:none; width:100%">Se așteaptă gazda...</p>
-          <button class="btn big" id="btn-new-game" type="button">Joc nou</button>
+          <p class="muted center" id="gameover-wait" style="display:none">Se așteaptă gazda...</p>
+          <div class="row center-row">
+            <button class="btn dark" id="btn-share-result" type="button">Trimite rezultatul</button>
+            <button class="btn" id="btn-new-game" type="button">Joc nou</button>
+          </div>
         </div>
+        <div class="reactions" data-reactions></div>
       </div>
-      <div class="card">
+      <div class="card sheet-card">
         <div id="final-sheet"></div>
       </div>
     </div>
@@ -162,10 +201,19 @@
 
 </div>
 
+<!-- pre-round letter draw -->
+<div id="preround" class="preround" style="display:none" aria-live="assertive">
+  <div class="pre-inner">
+    <div class="round-pill big-pill" id="pre-round-label">Runda 1 din 10</div>
+    <div class="pre-tile" id="pre-letter">?</div>
+    <div class="pre-text" id="pre-text">Se trage litera...</div>
+  </div>
+</div>
+
 <dialog id="dlg-help">
   <div class="dlg help stack">
     <div class="row between"><h2 style="margin:0">Cum se joacă</h2><button class="btn icon ghost" id="help-close" type="button" aria-label="Închide">✕</button></div>
-    <p>Țomapant e jocul clasic cu foaia de hârtie: <strong>Țări, Orașe, Munți, Ape, Plante, Animale, Nume</strong> și coloana <strong>Total</strong>. Un jucător creează o cameră și le trimite celorlalți codul. Se joacă în 2 până la 5 jucători.</p>
+    <p>Țomapant e jocul clasic cu foaia de hârtie: <strong>Țări, Orașe, Munți, Ape, Plante, Animale, Nume</strong> și coloana <strong>Total</strong>. Un jucător creează o cameră și le trimite celorlalți codul. Se joacă în 2 până la 5 jucători, sau singur cu robotul.</p>
     <h3>Runda</h3>
     <ul>
       <li>Gazda trage o literă la întâmplare. Fiecare literă apare o singură dată într-un joc.</li>
@@ -178,6 +226,7 @@
       <li><strong>10 puncte</strong> pentru un răspuns bun pe care nu l-a mai scris nimeni.</li>
       <li><strong>5 puncte</strong> dacă doi sau mai mulți jucători au scris același răspuns (inclusiv variante: Dunăre și Dunărea, Olanda și Țările de Jos).</li>
       <li><strong>0 puncte</strong> pentru rubrica goală, pentru un cuvânt care nu începe cu litera rundei sau pentru un cuvânt respins.</li>
+      <li>Opțional, din setări: <strong>15 puncte</strong> când ești singurul care are un răspuns bun la o rubrică.</li>
     </ul>
     <h3>Coloana Total</h3>
     <p>La sfârșitul rundei, pe <strong>Foaia de joc</strong> se completează punctele din fiecare rubrică, apoi <strong>Totalul</strong> rundei (suma celor șapte rubrici). Sub ultima rundă, <strong>Total general</strong> adună totalurile tuturor rundelor. Cine are cel mai mare Total general câștigă.</p>
@@ -188,7 +237,7 @@
 
 <dialog id="dlg-confirm">
   <div class="dlg stack">
-    <p id="confirm-text"></p>
+    <p id="confirm-text" class="confirm-text"></p>
     <div class="row" style="justify-content:flex-end">
       <button class="btn" id="confirm-no" type="button">Nu, mai scriu</button>
       <button class="btn primary" id="confirm-yes" type="button">Da, termin</button>
@@ -196,6 +245,7 @@
   </div>
 </dialog>
 
+<div id="fx" class="fx" aria-hidden="true"></div>
 <div id="conn-bar" class="conn-bar" style="display:none" role="status"></div>
 <div id="toast" class="toast" style="display:none" role="status"></div>
 <canvas id="confetti" class="confetti" style="display:none"></canvas>
