@@ -34,6 +34,9 @@ html = html
   .replace('/*__APP__*/', () => guard(app));
 if (/__(CSS|PEERJS|DATA|ENGINE|APP)__/.test(html)) { console.error('Template placeholder left unfilled'); process.exit(1); }
 fs.writeFileSync(path.join(ROOT, 'tomapant.html'), html, 'utf8');
+fs.writeFileSync(path.join(ROOT, 'index.html'), '<!DOCTYPE html>\n<html lang="ro"><head><meta charset="utf-8"><title>Țomapant</title>\n' +
+  '<script>location.replace("tomapant.html" + location.search + location.hash);</script>\n' +
+  '<meta http-equiv="refresh" content="1; url=tomapant.html"></head>\n<body><a href="tomapant.html">Țomapant</a></body></html>\n', 'utf8');
 const size = fs.statSync(path.join(ROOT, 'tomapant.html')).size;
 console.log(`tomapant.html written (${(size / 1024).toFixed(0)} KB). Entries: ` +
   CATS.map((c) => `${c} ${packed[c].split('|').length}`).join(', '));

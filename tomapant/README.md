@@ -23,6 +23,7 @@ Conexiunea este directă între telefoane (WebRTC prin PeerJS). Singurele server
 - `scripts/stats.js`: totaluri și numărători pe literă; iese cu eroare dacă minimele nu sunt atinse.
 - `tests/unit.test.js`: teste pentru motor (`npm test`).
 - `tests/e2e.js`: un joc complet jucat de Playwright în două file (`?transport=local`), plus o rundă în trei jucători.
+- `tests/peer-e2e.js`: același joc prin PeerJS și WebRTC reale, cu un server de semnalizare local, în contexte de browser separate (reconectare, pierdere silențioasă a legăturii, reîncărcarea gazdei, intrare dintr-un link).
 - `tests/screenshots.js`: capturi de ecran la 390x844, 360x800 și 1366x768, în modul luminos și întunecat.
 
 ## Comenzi
@@ -34,11 +35,14 @@ npm run stats
 npm run build
 npm test
 npm run e2e
+npm run peer-e2e
 npm run screenshots
 ```
 
 ## Găzduire gratuită pe GitHub Pages
 
-1. Pune `tomapant.html` într-un repository GitHub (de exemplu în rădăcină, redenumit `index.html`).
-2. În Settings, Pages, alege ramura și folderul și salvează.
-3. După un minut, pagina este disponibilă la `https://<utilizator>.github.io/<repository>/`. Deschide linkul pe ambele telefoane.
+Jocul trebuie deschis dintr-o adresă https obișnuită. Nu funcționează în previzualizarea de fișiere de pe iPhone și nici în pagini care blochează conexiunile externe.
+
+1. În repository, Settings, Pages, la Source alege „Deploy from a branch”.
+2. Alege ramura `tomapant` și folderul `/ (root)`, apoi Save.
+3. După un minut, jocul este la `https://<utilizator>.github.io/<repository>/tomapant/`. Linkul din lobby include codul camerei, așa că prietenul intră dintr-o singură atingere.

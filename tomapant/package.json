@@ -12,7 +12,8 @@
     "test": "node --test tests/unit.test.js",
     "e2e": "node tests/e2e.js",
     "screenshots": "node tests/screenshots.js",
-    "all": "npm run merge && npm run stats && npm run build && npm test && npm run e2e"
+    "all": "npm run stats; npm run build && npm test && npm run e2e && npm run peer-e2e",
+    "peer-e2e": "node tests/peer-e2e.js"
   },
   "keywords": [],
   "author": "",
@@ -20,5 +21,8 @@
   "dependencies": {
     "peerjs": "^1.5.4"
   },
-  "private": true
+  "private": true,
+  "devDependencies": {
+    "peer": "^1.0.2"
+  }
 }

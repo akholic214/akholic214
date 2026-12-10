@@ -946,6 +946,19 @@ var TOMAPANT_DATA = {"tari":"Abhazia=Abkhazia|Abisinia=Abyssinia|Afganistan=Afgh
       o.connect(g); g.connect(audioCtx.destination); o.start(); o.stop(audioCtx.currentTime + 0.13);
     } catch (e) { /* no audio */ }
   }
+  function unlockAudio() {
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+    } catch (e) { /* no audio */ }
+  }
+  document.addEventListener('pointerdown', unlockAudio, { passive: true });
+  document.addEventListener('keydown', unlockAudio);
+  function openDialog(dlg) {
+    if (typeof dlg.showModal === 'function') { try { dlg.showModal(); return true; } catch (e) { return false; } }
+    return false;
+  }
+  function closeDialog(dlg) { if (typeof dlg.close === 'function') { try { dlg.close(); return; } catch (e) { /* fall through */ } } dlg.removeAttribute('open'); }
   function vibrate(pattern) { try { if (navigator.vibrate) navigator.vibrate(pattern); } catch (e) { /* ignore */ } }
   var wakeLock = null;
   function requestWakeLock() {
@@ -964,10 +977,10 @@ var TOMAPANT_DATA = {"tari":"Abhazia=Abkhazia|Abisinia=Abyssinia|Afganistan=Afgh
     var handlers = { msg: [], close: [] };
     var conn = {
       id: id, open: true,
-      send: function (obj) { if (conn.open) { try { sendImpl(obj); } catch (e) { /* dropped */ } } },
+      send: function (obj) { if (conn.open && !conn._muted) { try { sendImpl(obj); } catch (e) { /* dropped */ } } },
       onMessage: function (fn) { handlers.msg.push(fn); },
       onClose: function (fn) { handlers.close.push(fn); },
-      _deliver: function (obj) { handlers.msg.forEach(function (fn) { fn(obj); }); },
+      _deliver: function (obj) { if (conn._muted) return; handlers.msg.forEach(function (fn) { fn(obj); }); },
       _closed: function () { if (!conn.open) return; conn.open = false; handlers.close.forEach(function (fn) { fn(); }); },
       close: function () { try { closeImpl(); } catch (e) { /* ignore */ } conn._closed(); }
     };
@@ -985,10 +998,16 @@ var TOMAPANT_DATA = {"tari":"Abhazia=Abkhazia|Abisinia=Abyssinia|Afganistan=Afgh
       return { code: 'unknown', message: 'Nu s-a putut face conexiunea. Verifică internetul și încearcă din nou.' };
     },
     _newPeer: function (id) {
-      return new window.Peer(id, {
+      var opts = {
         debug: 0,
         config: { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:global.stun.twilio.com:3478' }] }
-      });
+      };
+      // Test-only: a signalling server on this machine (?peerserver=127.0.0.1:9000).
+      var ps = params.get('peerserver');
+      if (ps && /^(127\.0\.0\.1|localhost):\d+$/.test(ps)) {
+        opts.host = ps.split(':')[0]; opts.port = +ps.split(':')[1]; opts.path = '/'; opts.secure = false; opts.config = { iceServers: [] };
+      }
+      return new window.Peer(id, opts);
     },
     _wrap: function (dc) {
       var conn = makeConn(dc.peer, function (obj) { dc.send(obj); }, function () { dc.close(); });
@@ -1007,6 +1026,7 @@ var TOMAPANT_DATA = {"tari":"Abhazia=Abkhazia|Abisinia=Abyssinia|Afganistan=Afgh
           settled = true; self._peer = peer;
           resolve({
             onConnection: function (fn) { connHandlers.push(fn); },
+            ensure: function () { try { if (peer.disconnected && !peer.destroyed) peer.reconnect(); } catch (e) { /* ignore */ } },
             close: function () { try { peer.destroy(); } catch (e) { /* ignore */ } self._peer = null; }
           });
         });
@@ -1109,7 +1129,7 @@ var TOMAPANT_DATA = {"tari":"Abhazia=Abkhazia|Abisinia=Abyssinia|Afganistan=Afgh
     deadline: 0, closeAt: 0, rtt: 0, finished: false, locked: false, answers: {},
     draftTimer: null, timerInterval: null, lastTickSecond: -1, revealShown: -1,
     reconnectTimer: null, reconnectUntil: 0, sheetTab: null, myReviews: {}, lastRoundShown: -1,
-    hostTimers: {}, pingTimer: null, disconnectedSince: {}, closeFallbackTimer: null, finalWaiting: null, reviewAutoTimers: {}
+    hostTimers: {}, pingTimer: null, lastSeen: {}, lastPong: 0, lastBeat: 0, lastHostBeat: 0, disconnectedSince: {}, closeFallbackTimer: null, finalWaiting: null, reviewAutoTimers: {}
   };
 
   function freshState(settings) {
@@ -1132,7 +1152,7 @@ var TOMAPANT_DATA = {"tari":"Abhazia=Abkhazia|Abisinia=Abyssinia|Afganistan=Afgh
   /* ---------- persistence (refresh resume) ---------- */
   function saveSession() {
     if (!state) { ssSet(SS_SESSION, null); return; }
-    ssSet(SS_SESSION, JSON.stringify({ role: me.isHost ? 'host' : 'guest', code: room.code, name: me.name, playerId: me.id, state: me.isHost ? state : null, answers: local.answers, roundIndex: state.roundIndex }));
+    ssSet(SS_SESSION, JSON.stringify({ role: me.isHost ? 'host' : 'guest', code: room.code, name: me.name, playerId: me.id, state: me.isHost ? state : null, answers: local.answers, roundIndex: state.roundIndex, deadline: local.deadline, closeAt: local.closeAt, finished: local.finished }));
   }
   function loadSession() { try { var raw = ssGet(SS_SESSION); return raw ? JSON.parse(raw) : null; } catch (e) { return null; } }
 
@@ -1152,7 +1172,7 @@ var TOMAPANT_DATA = {"tari":"Abhazia=Abkhazia|Abisinia=Abyssinia|Afganistan=Afgh
   function showScreen(name) {
     document.querySelectorAll('.screen').forEach(function (s) { s.classList.toggle('active', s.id === 'screen-' + name); });
     window.scrollTo(0, 0);
-    if (name === 'round') requestWakeLock(); else releaseWakeLock();
+    if (name === 'start') releaseWakeLock(); else requestWakeLock();
   }
   function setConnBar(text, isError) {
     var b = $('conn-bar');
@@ -1167,14 +1187,17 @@ var TOMAPANT_DATA = {"tari":"Abhazia=Abkhazia|Abisinia=Abyssinia|Afganistan=Afgh
     $('btn-create').addEventListener('click', createRoom);
     $('btn-join').addEventListener('click', function () { joinRoom($('join-code').value); });
     $('join-code').addEventListener('keydown', function (e) { if (e.key === 'Enter') joinRoom($('join-code').value); });
-    $('btn-help').addEventListener('click', function () { $('dlg-help').showModal(); });
-    $('help-close').addEventListener('click', function () { $('dlg-help').close(); });
+    $('btn-help').addEventListener('click', function () { if (!openDialog($('dlg-help'))) $('dlg-help').setAttribute('open', ''); });
+    $('help-close').addEventListener('click', function () { closeDialog($('dlg-help')); });
+    $('player-name').addEventListener('keydown', function (e) { if (e.key === 'Enter') { if ($('join-code').value.trim().length === 5) joinRoom($('join-code').value); else createRoom(); } });
     var sess = loadSession();
     if (sess && sess.code) {
       show($('btn-resume'), true);
       $('btn-resume').addEventListener('click', function () { resumeSession(sess); });
-      if (!cod) setTimeout(function () { resumeSession(sess); }, 50);
+      if (!cod || String(cod).toUpperCase() === sess.code) { setTimeout(function () { resumeSession(sess); }, 50); return; }
     }
+    if (cod && saved) setTimeout(function () { joinRoom(cod); }, 100);
+    else if (cod) $('player-name').focus();
   }
   function startError(text) { var n = $('start-error'); n.textContent = text; show(n, !!text); }
   function readName() {
@@ -1186,15 +1209,16 @@ var TOMAPANT_DATA = {"tari":"Abhazia=Abkhazia|Abisinia=Abyssinia|Afganistan=Afgh
   /* ---------- HOST ---------- */
   function createRoom() {
     var name = readName(); if (!name) return;
-    $('btn-create').disabled = true;
+    $('btn-create').disabled = true; $('btn-create').textContent = 'Se creează camera...'; startError('');
     hostWithCode(randomCode(), 0).then(function () {
+      $('btn-create').textContent = 'Creează o cameră';
       me = { name: name, id: 'p1', isHost: true };
       state = freshState();
       state.players.push({ id: 'p1', name: name, connected: true });
       enterLobby();
       saveSession();
     }).catch(function (err) {
-      $('btn-create').disabled = false;
+      $('btn-create').disabled = false; $('btn-create').textContent = 'Creează o cameră';
       startError(err && err.message ? err.message : 'Nu s-a putut crea camera.');
     });
   }
@@ -1202,11 +1226,29 @@ var TOMAPANT_DATA = {"tari":"Abhazia=Abkhazia|Abisinia=Abyssinia|Afganistan=Afgh
     return transport.host(code).then(function (server) {
       room.code = code; room.server = server;
       server.onConnection(onGuestConnection);
+      clearInterval(local.hostTimers.heartbeat);
+      local.hostTimers.heartbeat = setInterval(hostHeartbeat, 3000);
       return server;
     }).catch(function (err) {
       if (err && err.code === 'unavailable-id' && attempt < 8) return hostWithCode(randomCode(), attempt + 1);
+      if (err && err.code === 'unavailable-id' && attempt >= 100 && attempt < 108) {
+        return new Promise(function (resolve) { setTimeout(resolve, 1500); }).then(function () { return hostWithCode(code, attempt + 1); });
+      }
       throw err;
     });
+  }
+  /* Host heartbeat: a guest that has been silent for 12 seconds is treated as disconnected. */
+  function hostHeartbeat() {
+    var t = now();
+    if (t - (local.lastHostBeat || t) > 6000) Object.keys(local.lastSeen).forEach(function (pid) { local.lastSeen[pid] = t; }); // this tab was asleep
+    local.lastHostBeat = t;
+    if (room.server && room.server.ensure) room.server.ensure();
+    Object.keys(room.conns).forEach(function (pid) {
+      var c = room.conns[pid];
+      if (c && c.open && t - (local.lastSeen[pid] || t) > 12000) { try { c.close(); } catch (e) { /* ignore */ } }
+    });
+    var r = currentRound();
+    if (state && state.phase === 'round' && r && !r.closed && t >= (local.closeAt || local.deadline) + 500) hostCloseRound();
   }
 
   function onGuestConnection(conn) {
@@ -1218,6 +1260,7 @@ var TOMAPANT_DATA = {"tari":"Abhazia=Abkhazia|Abisinia=Abyssinia|Afganistan=Afgh
         return;
       }
       if (!pid) return;
+      local.lastSeen[pid] = now();
       hostHandleMessage(pid, m);
     });
     conn.onClose(function () { if (pid) hostGuestClosed(pid, conn); });
@@ -1226,6 +1269,13 @@ var TOMAPANT_DATA = {"tari":"Abhazia=Abkhazia|Abisinia=Abyssinia|Afganistan=Afgh
   function hostHandleHello(conn, m) {
     var pid = null;
     var existing = m.playerId ? playerById(m.playerId) : null;
+    if (!existing && state.phase !== 'lobby') {
+      // a player who lost their saved id (new tab, cleared storage) gets their seat back by name
+      var wanted = String(m.name || '').trim().toLowerCase();
+      for (var i = 1; i < state.players.length; i++) {
+        if (!state.players[i].connected && state.players[i].name.trim().toLowerCase() === wanted) { existing = state.players[i]; break; }
+      }
+    }
     if (existing && existing.id !== 'p1') {
       pid = existing.id;
       existing.name = String(m.name || existing.name).slice(0, 24) || existing.name;
@@ -1243,6 +1293,7 @@ var TOMAPANT_DATA = {"tari":"Abhazia=Abkhazia|Abisinia=Abyssinia|Afganistan=Afgh
       state.players.push({ id: pid, name: String(m.name || 'Jucător').slice(0, 24) || 'Jucător', connected: true });
     }
     room.conns[pid] = conn;
+    local.lastSeen[pid] = now();
     conn.send(msg('welcome', { playerId: pid, state: publicState(), remainingMs: hostRemainingMs(), closeInMs: hostCloseInMs() }));
     broadcast('roster', { players: state.players }, pid);
     if (existing) {
@@ -1257,7 +1308,15 @@ var TOMAPANT_DATA = {"tari":"Abhazia=Abkhazia|Abisinia=Abyssinia|Afganistan=Afgh
   function hostGuestClosed(pid, conn) {
     if (room.conns[pid] !== conn) return; // replaced by a newer connection
     delete room.conns[pid];
-    var p = playerById(pid); if (p) p.connected = false;
+    var p = playerById(pid);
+    if (state.phase === 'lobby') {
+      // nobody keeps a seat in the lobby: a guest who left is simply removed
+      state.players = state.players.filter(function (q) { return q.id !== pid; });
+      broadcast('roster', { players: state.players });
+      refreshPlayersUI(); saveSession();
+      return;
+    }
+    if (p) p.connected = false;
     local.disconnectedSince[pid] = now();
     broadcast('roster', { players: state.players });
     refreshPlayersUI();
@@ -1364,7 +1423,7 @@ var TOMAPANT_DATA = {"tari":"Abhazia=Abkhazia|Abisinia=Abyssinia|Afganistan=Afgh
   function hostStartGame() {
     state.settings = readSettings();
     state.totalRounds = plannedRounds(state.settings);
-    if (TRANSPORT_KIND === 'local' && params.get('rounds')) state.totalRounds = Math.max(1, Math.min(state.totalRounds, parseInt(params.get('rounds'), 10) || 1));
+    if ((TRANSPORT_KIND === 'local' || params.get('peerserver')) && params.get('rounds')) state.totalRounds = Math.max(1, Math.min(state.totalRounds, parseInt(params.get('rounds'), 10) || 1));
     state.rounds = []; state.lettersUsed = []; state.roundIndex = -1; state.accepted = {};
     hostStartRound();
   }
@@ -1540,14 +1599,16 @@ var TOMAPANT_DATA = {"tari":"Abhazia=Abkhazia|Abisinia=Abyssinia|Afganistan=Afgh
     var name = readName(); if (!name) return;
     var code = (codeRaw || '').trim().toUpperCase().replace(/\s+/g, '');
     if (code.length !== 5) { startError('Codul camerei are 5 caractere.'); return; }
-    $('btn-join').disabled = true; startError('');
+    $('btn-join').disabled = true; $('btn-join').textContent = 'Se conectează...'; startError('');
+    $('join-code').value = code;
     transport.join(code).then(function (conn) {
+      $('btn-join').textContent = 'Intră într-o cameră';
       me = { name: name, id: me.id && !me.isHost ? me.id : null, isHost: false };
       room.code = code; room.conn = conn;
       attachGuestConn(conn);
       conn.send(msg('hello', { name: name, playerId: me.id }));
     }).catch(function (err) {
-      $('btn-join').disabled = false;
+      $('btn-join').disabled = false; $('btn-join').textContent = 'Intră într-o cameră';
       startError(err && err.message ? err.message : 'Nu s-a putut intra în cameră.');
     });
   }
@@ -1555,20 +1616,28 @@ var TOMAPANT_DATA = {"tari":"Abhazia=Abkhazia|Abisinia=Abyssinia|Afganistan=Afgh
     conn.onMessage(guestHandleMessage);
     conn.onClose(function () { if (room.conn === conn) guestLostConnection(); });
     clearInterval(local.pingTimer);
-    local.pingTimer = setInterval(function () { sendToHost('ping', { ts: now() }); }, 5000);
+    local.lastPong = now(); local.lastBeat = now();
+    local.pingTimer = setInterval(function () {
+      var t = now();
+      if (t - local.lastBeat > 6000) local.lastPong = t; // this tab was asleep, give the link a fresh chance
+      local.lastBeat = t;
+      if (room.conn && t - local.lastPong > 12000) { try { room.conn.close(); } catch (e) { /* ignore */ } return; }
+      sendToHost('ping', { ts: t });
+    }, 3000);
+    sendToHost('ping', { ts: now() });
   }
   function guestLostConnection() {
     room.conn = null;
     if (!state || state.phase === 'gameover') { if (state) setConnBar('Gazda a închis camera.', true); return; }
     setConnBar('Conexiunea s-a întrerupt. Se încearcă reconectarea...');
-    local.reconnectUntil = now() + 90000;
+    local.reconnectUntil = now() + 600000;
     clearTimeout(local.reconnectTimer);
     local.reconnectTimer = setTimeout(guestTryReconnect, 2000);
   }
   function guestTryReconnect() {
     clearTimeout(local.reconnectTimer);
     if (room.conn) return;
-    if (now() > local.reconnectUntil) { setConnBar('Camera nu există sau gazda nu mai e conectată', true); return; }
+    if (now() > local.reconnectUntil) { setConnBar('Camera nu există sau gazda nu mai e conectată. Atinge aici ca să încerci din nou.', true); return; }
     transport.join(room.code).then(function (conn) {
       room.conn = conn; attachGuestConn(conn);
       conn.send(msg('hello', { name: me.name, playerId: me.id }));
@@ -1599,6 +1668,7 @@ var TOMAPANT_DATA = {"tari":"Abhazia=Abkhazia|Abisinia=Abyssinia|Afganistan=Afgh
       case 'roster': if (state) { state.players = m.players; refreshPlayersUI(); } break;
       case 'settings': if (state) { state.settings = m.settings; applySettingsUI(state.settings); updateLobbyNote(); } break;
       case 'pong': {
+        local.lastPong = now();
         local.rtt = clamp(now() - m.ts, 0, 5000);
         if (state && state.phase === 'round' && m.phase === 'round' && m.roundIndex === state.roundIndex) guestApplyTiming(m.remainingMs, m.closeInMs);
         break;
@@ -1690,10 +1760,19 @@ var TOMAPANT_DATA = {"tari":"Abhazia=Abkhazia|Abisinia=Abyssinia|Afganistan=Afgh
     if (sess.role === 'host' && sess.state) {
       state = sess.state;
       local.answers = sess.answers || {};
-      hostWithCode(sess.code, 99).then(function () {
+      hostWithCode(sess.code, 100).then(function () {
         state.players.forEach(function (p, i) { if (i > 0) p.connected = false; });
-        if (state.phase === 'round') {
-          // the round timer is lost on refresh: close the round now with the saved drafts
+        var rr = currentRound();
+        if (state.phase === 'round' && rr && !rr.closed && sess.deadline && (sess.closeAt || sess.deadline) > now() + 1500) {
+          // the round is still running on the host's clock: carry on with the time that is left
+          local.deadline = sess.deadline; local.closeAt = sess.closeAt || 0; local.finished = !!sess.finished;
+          clearTimeout(local.hostTimers.close);
+          local.hostTimers.close = setTimeout(hostCloseRound, Math.max(0, (local.closeAt || local.deadline) - now()));
+          clearInterval(local.hostTimers.sync);
+          local.hostTimers.sync = setInterval(function () { if (state.phase === 'round') broadcast('timeSync', { roundIndex: state.roundIndex, remainingMs: hostRemainingMs(), closeInMs: hostCloseInMs() }); }, 10000);
+          beginRoundUI(true);
+        } else if (state.phase === 'round') {
+          // the round ran out while the page was away: close it now with the saved drafts
           var r = currentRound(); if (r) { r.closed = true; }
           state.phase = 'review';
           lockRoundUI();
@@ -1709,7 +1788,7 @@ var TOMAPANT_DATA = {"tari":"Abhazia=Abkhazia|Abisinia=Abyssinia|Afganistan=Afgh
     } else {
       room.code = sess.code; state = null; local.answers = sess.answers || {};
       setConnBar('Conexiunea s-a întrerupt. Se încearcă reconectarea...');
-      local.reconnectUntil = now() + 90000;
+      local.reconnectUntil = now() + 600000;
       guestTryReconnect();
     }
   }
@@ -1836,9 +1915,9 @@ var TOMAPANT_DATA = {"tari":"Abhazia=Abkhazia|Abisinia=Abyssinia|Afganistan=Afgh
     if (empty) {
       $('confirm-text').textContent = 'Ai câmpuri goale. Termini oricum?';
       var dlg = $('dlg-confirm');
-      $('confirm-yes').onclick = function () { dlg.close(); doFinish(); };
-      $('confirm-no').onclick = function () { dlg.close(); };
-      dlg.showModal();
+      $('confirm-yes').onclick = function () { closeDialog(dlg); doFinish(); };
+      $('confirm-no').onclick = function () { closeDialog(dlg); };
+      if (!openDialog(dlg)) { if (window.confirm('Ai câmpuri goale. Termini oricum?')) doFinish(); }
     } else doFinish();
   }
   function doFinish() {
@@ -2144,7 +2223,19 @@ var TOMAPANT_DATA = {"tari":"Abhazia=Abkhazia|Abisinia=Abyssinia|Afganistan=Afgh
     $('btn-rematch').addEventListener('click', function () { if (me.isHost) hostRematch(); });
     $('btn-new-game').addEventListener('click', newGame);
     window.addEventListener('resize', function () { if (state && state.phase === 'round') { var wide = window.matchMedia('(min-width: 980px)').matches; show($('round-sheet-wide'), wide); show($('round-sheet-panel'), !wide); renderSheetLive(); } });
-    document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible' && state && state.phase === 'round') requestWakeLock(); });
+    document.addEventListener('visibilitychange', function () {
+      if (document.visibilityState !== 'visible' || !state && !room.code) return;
+      if (state) requestWakeLock();
+      if (me.isHost) { hostHeartbeat(); return; }
+      // guest back from the background: check the link now instead of waiting
+      local.lastPong = now(); local.lastBeat = now();
+      if (room.conn) sendToHost('ping', { ts: now() });
+      else if (room.code) { local.reconnectUntil = now() + 600000; setConnBar('Conexiunea s-a întrerupt. Se încearcă reconectarea...'); guestTryReconnect(); }
+    });
+    $('conn-bar').addEventListener('click', function () {
+      if (me.isHost || room.conn || !room.code) return;
+      local.reconnectUntil = now() + 600000; setConnBar('Conexiunea s-a întrerupt. Se încearcă reconectarea...'); guestTryReconnect();
+    });
     window.addEventListener('pagehide', function () { saveSession(); });
   }
   wire();
@@ -2156,6 +2247,7 @@ var TOMAPANT_DATA = {"tari":"Abhazia=Abkhazia|Abisinia=Abyssinia|Afganistan=Afgh
     getMe: function () { return me; },
     getLocal: function () { return { deadline: local.deadline, closeAt: local.closeAt, rtt: local.rtt, finished: local.finished, locked: local.locked, answers: local.answers }; },
     disconnect: function () { if (room.conn) room.conn.close(); },
+    mute: function (on) { if (room.conn) room.conn._muted = !!on; },
     libraryBuildMs: LIB.__buildMs,
     librarySizes: (function () { var o = {}; CATS.forEach(function (c) { o[c.id] = LIB[c.id] ? LIB[c.id].size : 0; }); return o; })()
   };
