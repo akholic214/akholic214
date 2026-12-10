@@ -9,7 +9,7 @@ Jocul clasic cu foaia de hârtie (Țări, Orașe, Munți, Ape, Plante, Animale, 
 3. Ceilalți apasă „Intră într-o cameră” și scriu codul.
 4. Gazda alege setările și apasă „Începe jocul”.
 
-Conexiunea este directă între telefoane (WebRTC prin PeerJS). Singurele servere folosite sunt serverul public de semnalizare PeerJS și servere STUN publice. Unele rețele mobile blochează conexiunile directe; în acest caz încercați pe Wi-Fi.
+Jocul merge prin internet (Wi-Fi sau date mobile), nu prin apel telefonic. Telefoanele încearcă întâi o legătură directă între ele; dacă rețeaua nu o permite, mesajele trec printr-un releu gratuit al proiectului PeerJS. Serverele folosite: serverul public de semnalizare PeerJS, servere STUN publice și releul (TURN) PeerJS.
 
 ## Ce mai știe jocul
 
@@ -34,6 +34,7 @@ Fonturile Baloo 2 și Patrick Hand (licență SIL OFL) sunt incluse în fișier,
 - `tests/unit.test.js`: teste pentru motor (`npm test`).
 - `tests/e2e.js`: un joc complet jucat de Playwright în două file (`?transport=local`), plus o rundă în trei jucători.
 - `tests/peer-e2e.js`: același joc prin PeerJS și WebRTC reale, cu un server de semnalizare local, în contexte de browser separate (reconectare, pierdere silențioasă a legăturii, reîncărcarea gazdei, intrare dintr-un link).
+- `tests/relay-e2e.js`: un joc cu legătura directă oprită, totul trecând printr-un releu local.
 - `tests/screenshots.js`: capturi de ecran la 390x844, 360x800 și 1366x768, în modul luminos și întunecat.
 
 ## Comenzi

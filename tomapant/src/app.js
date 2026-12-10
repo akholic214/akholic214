@@ -161,12 +161,26 @@
     _newPeer: function (id) {
       var opts = {
         debug: 0,
-        config: { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:global.stun.twilio.com:3478' }] }
+        config: {
+          iceServers: [
+            { urls: 'stun:stun.l.google.com:19302' },
+            { urls: 'stun:global.stun.twilio.com:3478' },
+            // The PeerJS project's own free relay (the library default). The phones try a straight link first;
+            // when the network does not allow one, the messages pass through this relay instead.
+            { urls: ['turn:eu-0.turn.peerjs.com:3478', 'turn:us-0.turn.peerjs.com:3478'], username: 'peerjs', credential: 'peerjsp' }
+          ]
+        }
       };
-      // Test-only: a signalling server on this machine (?peerserver=127.0.0.1:9000).
+      // Test-only: a signalling server on this machine (?peerserver=127.0.0.1:9000), optionally with a local relay
+      // (?turn=127.0.0.1:3478) and the straight link switched off (?relayonly=1).
       var ps = params.get('peerserver');
       if (ps && /^(127\.0\.0\.1|localhost):\d+$/.test(ps)) {
         opts.host = ps.split(':')[0]; opts.port = +ps.split(':')[1]; opts.path = '/'; opts.secure = false; opts.config = { iceServers: [] };
+        var turn = params.get('turn');
+        if (turn && /^(127\.0\.0\.1|localhost):\d+$/.test(turn)) {
+          opts.config.iceServers = [{ urls: 'turn:' + turn, username: 'test', credential: 'test' }];
+          if (params.get('relayonly')) opts.config.iceTransportPolicy = 'relay';
+        }
       }
       return new window.Peer(id, opts);
     },

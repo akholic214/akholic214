@@ -12,8 +12,9 @@
     "test": "node --test tests/unit.test.js",
     "e2e": "node tests/e2e.js",
     "screenshots": "node tests/screenshots.js",
-    "all": "npm run stats; npm run build && npm test && npm run e2e && npm run peer-e2e",
-    "peer-e2e": "node tests/peer-e2e.js"
+    "all": "npm run stats; npm run build && npm test && npm run e2e && npm run peer-e2e && npm run relay-e2e",
+    "peer-e2e": "node tests/peer-e2e.js",
+    "relay-e2e": "node tests/relay-e2e.js"
   },
   "keywords": [],
   "author": "",
@@ -23,6 +24,7 @@
   },
   "private": true,
   "devDependencies": {
+    "node-turn": "^0.0.6",
     "peer": "^1.0.2"
   }
 }
