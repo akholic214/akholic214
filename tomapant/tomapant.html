@@ -102,6 +102,10 @@ body {
 }
 h1, h2, h3 { margin: 0 0 0.3em; line-height: 1.1; font-weight: 800; }
 h2 { font-size: 1.45rem; }
+.card > h2, .card > .row > h2 {
+  display: inline-block; padding-bottom: 7px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 7' preserveAspectRatio='none'%3E%3Cpath d='M2 4 Q 9 0 16 4 T 30 4 T 44 4 T 58 4 T 72 4 T 86 4 T 100 4 T 118 3' fill='none' stroke='%23e63946' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E") left bottom / 100% 7px no-repeat;
+}
 h3 { font-size: 1.15rem; }
 p { margin: 0 0 0.7em; }
 button, input, select { font: inherit; color: inherit; }
@@ -275,8 +279,13 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
   background-color: var(--paper);
   background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
   background-size: 22px 22px;
-  border-bottom: 2.5px dashed var(--stroke);
 }
+.timebar { height: 14px; margin-top: 10px; border: 2.5px solid var(--stroke); border-radius: 999px; background: var(--card); overflow: hidden; box-shadow: 0 2px 0 var(--shade); }
+.timebar i { display: block; height: 100%; width: 100%; border-radius: 999px; background: var(--green); transition: width 0.25s linear, background 0.4s ease;
+  background-image: repeating-linear-gradient(-45deg, rgba(255, 255, 255, 0.28) 0 8px, transparent 8px 16px); }
+.timebar.mid i { background-color: var(--yellow); }
+.timebar.low i { background-color: var(--red); animation: barPulse 0.5s ease-in-out infinite alternate; }
+@keyframes barPulse { from { opacity: 1; } to { opacity: 0.55; } }
 .round-header .inner { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 8px 12px; }
 .round-header .opp-status { grid-column: 1 / -1; }
 .letter-big {
@@ -305,9 +314,8 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .chip .cn { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 9em; }
 .chip.done { background: var(--green-soft); }
 .chip.off { opacity: 0.6; border-style: dashed; }
-.dots { display: inline-flex; gap: 3px; }
-.dots i { width: 7px; height: 7px; border-radius: 50%; background: var(--soft); border: 1px solid var(--stroke); }
-.dots i.on { background: var(--green); }
+.chip .cnt { font-weight: 800; font-variant-numeric: tabular-nums; padding: 0 7px; border-radius: 999px; background: var(--yellow); color: var(--yellow-ink); font-size: 0.82rem; }
+.chip .st { font-weight: 800; }
 
 .round-layout { display: grid; gap: 16px; }
 @media (min-width: 980px) { .round-layout { grid-template-columns: minmax(340px, 430px) minmax(0, 1fr); align-items: start; } }
@@ -317,8 +325,26 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
   border: 2.5px solid var(--stroke); border-radius: 16px; background: var(--card); box-shadow: 0 3px 0 var(--shade); overflow: hidden;
 }
 .field-row:focus-within { outline: 3px solid var(--focus); outline-offset: 2px; }
-.field-row label { display: flex; align-items: center; gap: 6px; padding: 6px 8px 6px 10px; font-weight: 800; font-size: 1.02rem; background: var(--cs); color: var(--cc); border-right: 2.5px solid var(--stroke); }
-.field-row label .ico { font-size: 1.25rem; }
+.field-row label { display: grid; align-content: center; gap: 3px; padding: 6px 6px 6px 10px; font-weight: 800; font-size: 1.02rem; background: var(--cs); color: var(--cc); border-right: 2.5px solid var(--stroke); }
+.field-row label .lt { display: flex; align-items: center; gap: 6px; line-height: 1.1; }
+.field-row label .ico { font-size: 1.2rem; }
+.field-row:focus-within .ico { animation: hop 0.4s ease; }
+@keyframes hop { 40% { transform: translateY(-5px) rotate(-8deg); } }
+.opp-marks { display: flex; gap: 5px; min-height: 22px; }
+.om {
+  position: relative; display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 50%;
+  font-size: 0.72rem; line-height: 1; background: var(--yellow); border: 2px solid var(--stroke); color: var(--ink);
+  transition: background 0.2s ease;
+}
+.om.on { background: var(--green); animation: popIn 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.8); }
+.om.on::after {
+  content: "✓"; position: absolute; right: -6px; bottom: -5px; width: 13px; height: 13px; border-radius: 50%;
+  background: #ffffff; color: #0b5a2e; border: 1.5px solid #1c2b4a; font-size: 0.56rem; font-weight: 800;
+  display: flex; align-items: center; justify-content: center;
+}
+.om.gone { opacity: 0.4; filter: grayscale(1); }
+.opp-marks.many { gap: 3px; }
+.opp-marks.many .om { width: 19px; height: 19px; font-size: 0.62rem; }
 .field-row .input { border: 0; border-radius: 0; background: transparent; font-family: var(--hand); font-size: 25px; font-weight: 400; color: var(--blue-ink); padding: 6px 46px 6px 12px; min-height: 54px; }
 .field-row .input:focus { outline: none; }
 .field-row .input:disabled { opacity: 0.7; -webkit-text-fill-color: var(--blue-ink); }
@@ -328,7 +354,8 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .mark.warn { background: var(--yellow); color: var(--yellow-ink); border: 2px solid var(--stroke); }
 .c-tari { --cc: var(--c-tari); --cs: var(--s-tari); } .c-orase { --cc: var(--c-orase); --cs: var(--s-orase); } .c-munti { --cc: var(--c-munti); --cs: var(--s-munti); }
 .c-ape { --cc: var(--c-ape); --cs: var(--s-ape); } .c-plante { --cc: var(--c-plante); --cs: var(--s-plante); } .c-animale { --cc: var(--c-animale); --cs: var(--s-animale); } .c-nume { --cc: var(--c-nume); --cs: var(--s-nume); }
-.btn.gata { font-size: 1.8rem; min-height: 72px; letter-spacing: 0.02em; }
+.btn.gata { position: relative; font-size: 1.8rem; min-height: 72px; letter-spacing: 0.02em; }
+.btn.gata::after { content: attr(data-count); position: absolute; right: 14px; top: 50%; transform: translateY(-50%); font-size: 1rem; font-weight: 800; padding: 1px 10px 0; border-radius: 999px; background: rgba(0, 0, 0, 0.18); }
 .btn.gata.ready { animation: wiggle 0.45s ease-in-out 3; }
 @keyframes wiggle { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-1.2deg); } 75% { transform: rotate(1.2deg); } }
 .banner { padding: 10px 14px; margin-bottom: 12px; border-radius: 4px 14px 4px 14px; background: var(--yellow); color: var(--yellow-ink); border: 2.5px solid var(--stroke); box-shadow: 0 4px 0 var(--shade); font-weight: 800; font-size: 1.1rem; text-align: center; transform: rotate(-0.8deg); animation: popIn 0.3s cubic-bezier(0.2, 0.9, 0.3, 1.4); }
@@ -493,6 +520,11 @@ canvas.confetti { position: fixed; inset: 0; pointer-events: none; z-index: 70; 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .card > h2, :root:not([data-theme="light"]) .card > .row > h2 {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 7' preserveAspectRatio='none'%3E%3Cpath d='M2 4 Q 9 0 16 4 T 30 4 T 44 4 T 58 4 T 72 4 T 86 4 T 100 4 T 118 3' fill='none' stroke='%23ffd166' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E");
+  }
+}
 @media (max-width: 400px) {
   .letter-big { width: 62px; height: 68px; font-size: 2.7rem; }
   .ring { width: 60px; height: 60px; }
@@ -616,6 +648,7 @@ canvas.confetti { position: fixed; inset: 0; pointer-events: none; z-index: 70; 
         </div>
         <div class="opp-status" id="opp-status"></div>
       </div>
+      <div class="timebar" id="timebar" aria-hidden="true"><i id="timebar-fill"></i></div>
     </div>
     <div id="round-banner" class="banner" style="display:none" role="status"></div>
     <div class="round-layout">
@@ -1145,6 +1178,8 @@ var TOMAPANT_DATA = {"tari":"Abhazia=Abkhazia|Abisinia=Abyssinia|Afganistan=Afgh
     return names.slice(0, -1).join(', ') + ' și ' + names[names.length - 1];
   }
   function countFilled(a) { var n = 0; CATS.forEach(function (c) { if (a && E.normalise(a[c.id] || '')) n++; }); return n; }
+  /* One bit per rubric: which ones have something written in them. */
+  function maskOf(a) { var m = 0; CATS.forEach(function (c, i) { if (a && E.normalise(a[c.id] || '')) m |= (1 << i); }); return m; }
 
   var toastTimer = null;
   function toast(msg) {
@@ -1374,7 +1409,7 @@ var TOMAPANT_DATA = {"tari":"Abhazia=Abkhazia|Abisinia=Abyssinia|Afganistan=Afgh
   var local = freshLocal();
   function freshLocal() {
     return {
-      deadline: 0, closeAt: 0, startAt: 0, started: false, rtt: 0, finished: false, locked: false, answers: {}, filled: 0,
+      deadline: 0, closeAt: 0, startAt: 0, started: false, rtt: 0, finished: false, locked: false, answers: {}, filled: 0, mask: 0,
       draftTimer: null, timerInterval: null, lastTickSecond: -1, spinTimer: null, landTimer: null,
       reconnectTimer: null, reconnectUntil: 0, sheetTab: null, myReviews: {}, lastRoundShown: -1,
       hostTimers: {}, pingTimer: null, lastSeen: {}, lastPong: 0, lastBeat: 0, lastHostBeat: 0, disconnectedSince: {},
@@ -1848,10 +1883,13 @@ var TOMAPANT_DATA = {"tari":"Abhazia=Abkhazia|Abisinia=Abyssinia|Afganistan=Afgh
   }
   function hostBroadcastProgress() {
     var r = currentRound(); if (!r) return;
-    var counts = {};
-    state.players.forEach(function (p) { counts[p.id] = countFilled(p.id === me.id ? local.answers : r.drafts[p.id]); });
-    r.progress = counts;
-    broadcast('progress', { roundIndex: state.roundIndex, counts: counts });
+    var counts = {}, masks = {};
+    state.players.forEach(function (p) {
+      var a = p.id === me.id ? local.answers : r.drafts[p.id];
+      counts[p.id] = countFilled(a); masks[p.id] = maskOf(a);
+    });
+    r.progress = counts; r.masks = masks;
+    broadcast('progress', { roundIndex: state.roundIndex, counts: counts, masks: masks });
     renderOppStatus();
   }
   function hostAllHumansFinished(r) {
@@ -2116,7 +2154,7 @@ var TOMAPANT_DATA = {"tari":"Abhazia=Abkhazia|Abisinia=Abyssinia|Afganistan=Afgh
       }
       case 'progress': {
         var pr = currentRound(); if (!pr || m.roundIndex !== state.roundIndex) return;
-        pr.progress = m.counts || {}; renderOppStatus();
+        pr.progress = m.counts || {}; pr.masks = m.masks || {}; renderOppStatus();
         break;
       }
       case 'playerFinished': {
@@ -2224,7 +2262,9 @@ var TOMAPANT_DATA = {"tari":"Abhazia=Abkhazia|Abisinia=Abyssinia|Afganistan=Afgh
       var row = el('div', 'field-row ' + c.color);
       var lab = el('label'); lab.setAttribute('for', 'f-' + c.id);
       var ico = el('span', 'ico', c.icon); ico.setAttribute('aria-hidden', 'true');
-      lab.appendChild(ico); lab.appendChild(el('span', null, c.label));
+      var lt = el('span', 'lt'); lt.appendChild(ico); lt.appendChild(el('span', null, c.label));
+      var om = el('span', 'opp-marks'); om.id = 'om-' + c.id;
+      lab.appendChild(lt); lab.appendChild(om);
       var inp = el('input', 'input'); inp.id = 'f-' + c.id; inp.type = 'text'; inp.maxLength = 60;
       inp.setAttribute('autocomplete', 'off'); inp.setAttribute('autocorrect', 'off'); inp.setAttribute('autocapitalize', 'words'); inp.setAttribute('spellcheck', 'false');
       inp.setAttribute('enterkeyhint', i < CATS.length - 1 ? 'next' : 'done');
@@ -2251,7 +2291,9 @@ var TOMAPANT_DATA = {"tari":"Abhazia=Abkhazia|Abisinia=Abyssinia|Afganistan=Afgh
   }
   function answersChanged() {
     var n = countFilled(local.answers);
-    var countChanged = n !== local.filled; local.filled = n;
+    var mask = maskOf(local.answers);
+    var countChanged = mask !== local.mask; local.filled = n; local.mask = mask;
+    $('btn-finish').dataset.count = n + '/' + CATS.length;
     $('btn-finish').classList.toggle('ready', n === CATS.length && !local.finished && !local.locked);
     renderSheetLive();
     if (me.isHost) {
@@ -2278,7 +2320,8 @@ var TOMAPANT_DATA = {"tari":"Abhazia=Abkhazia|Abisinia=Abyssinia|Afganistan=Afgh
     var r = currentRound(); if (!r) return;
     if (!resuming || local.lastRoundShown !== state.roundIndex) { local.answers = {}; local.finished = false; local.locked = false; }
     local.lastRoundShown = state.roundIndex;
-    local.started = false; local.filled = countFilled(local.answers);
+    local.started = false; local.filled = countFilled(local.answers); local.mask = maskOf(local.answers);
+    $('btn-finish').dataset.count = local.filled + '/' + CATS.length;
     buildFields();
     CATS.forEach(function (c) { fieldInputs[c.id].value = local.answers[c.id] || ''; updateMark(c.id); });
     $('round-num').textContent = String(state.roundIndex + 1); $('round-total').textContent = String(state.totalRounds);
@@ -2356,6 +2399,9 @@ var TOMAPANT_DATA = {"tari":"Abhazia=Abkhazia|Abisinia=Abyssinia|Afganistan=Afgh
     var urgent = local.started && ms <= 10000 && ms > 0;
     $('ring').classList.toggle('urgent', urgent);
     $('ring-fg').style.strokeDashoffset = String(169.65 * (1 - ms / total));
+    var frac = ms / total; var bar = $('timebar');
+    $('timebar-fill').style.width = (frac * 100).toFixed(1) + '%';
+    bar.classList.toggle('mid', frac <= 0.5 && frac > 0.2 && !urgent); bar.classList.toggle('low', frac <= 0.2 || urgent);
     var sec = Math.ceil(ms / 1000);
     if (urgent && sec !== local.lastTickSecond) { local.lastTickSecond = sec; sfx.tick(); }
     if (ms === 0 && local.started && !local.locked) {
@@ -2366,20 +2412,43 @@ var TOMAPANT_DATA = {"tari":"Abhazia=Abkhazia|Abisinia=Abyssinia|Afganistan=Afgh
   function renderOppStatus() {
     var box = $('opp-status'); if (!box) return; box.innerHTML = '';
     var r = currentRound();
-    otherPlayers().forEach(function (p) {
+    var others = otherPlayers();
+    var compact = others.length > 2; // with many opponents the chips show only the character and the count
+    others.forEach(function (p) {
       var done = r && r.finishedBy && r.finishedBy.indexOf(p.id) >= 0;
       var chip = el('span', 'chip' + (done ? ' done' : '') + (!p.connected ? ' off' : ''));
+      chip.title = p.name;
       chip.appendChild(avatarNode(p.id, 'sm'));
-      chip.appendChild(el('span', 'cn', p.name));
-      if (!p.connected) chip.appendChild(el('span', 'st', 'deconectat'));
-      else if (done) chip.appendChild(el('span', 'st', 'a terminat ✓'));
-      else {
-        var n = r && r.progress ? (r.progress[p.id] || 0) : 0;
-        var dots = el('span', 'dots'); dots.setAttribute('aria-label', n + ' din 7 rubrici');
-        for (var i = 0; i < CATS.length; i++) dots.appendChild(el('i', i < n ? 'on' : ''));
-        chip.appendChild(dots);
-      }
+      if (!compact) chip.appendChild(el('span', 'cn', p.name));
+      var n = r && r.progress ? (r.progress[p.id] || 0) : 0;
+      if (!p.connected) chip.appendChild(el('span', 'st', compact ? '⚠' : 'deconectat'));
+      else if (done) chip.appendChild(el('span', 'st', compact ? '✓' : 'a terminat ✓'));
+      else { var c = el('span', 'cnt', n + '/' + CATS.length); c.setAttribute('aria-label', n + ' din 7 rubrici'); chip.appendChild(c); }
       box.appendChild(chip);
+    });
+    renderRowMarks();
+  }
+  /* On each of my rows: one badge per opponent, yellow while that rubric is empty, green with a tick once filled. */
+  function renderRowMarks() {
+    var r = currentRound();
+    CATS.forEach(function (c, i) {
+      var box = $('om-' + c.id); if (!box) return;
+      var others = otherPlayers();
+      box.classList.toggle('many', others.length > 3);
+      var keep = {};
+      others.forEach(function (p) {
+        keep[p.id] = true;
+        var b = box.querySelector('[data-pid="' + p.id + '"]');
+        if (!b) {
+          b = el('span', 'om pc' + (playerIndex(p.id) % 5), p.avatar || '🙂'); b.dataset.pid = p.id;
+          box.appendChild(b);
+        }
+        var on = !!(r && r.masks && ((r.masks[p.id] || 0) >> i) & 1);
+        if (on !== b.classList.contains('on')) b.classList.toggle('on', on);
+        b.classList.toggle('gone', !p.connected);
+        b.title = p.name + (on ? ' a completat ' : ' nu a completat încă ') + c.label;
+      });
+      Array.prototype.slice.call(box.children).forEach(function (b) { if (!keep[b.dataset.pid]) b.remove(); });
     });
   }
   function onPlayerFinishedUI(pid, closeInMs) {

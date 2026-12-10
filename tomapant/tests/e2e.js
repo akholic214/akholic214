@@ -58,6 +58,13 @@ async function twoPlayerGame(browser, url) {
   await H.typeAnswers(guest, r1g);
   const marks = await host.evaluate(() => ({ tari: document.getElementById('m-tari').className, ape: document.getElementById('m-ape').className, animale: document.getElementById('m-animale').className }));
   check(marks.tari.includes('ok') && marks.ape.includes('neutral') && marks.animale.includes('warn'), 'live feedback marks: tick, neutral, warning');
+  // opponent badges on my rows: green with a tick where the guest has written, yellow where not (guest left Munți empty)
+  await host.waitForFunction(() => document.querySelector('#om-tari .om.on') && document.querySelector('#om-nume .om.on') && document.querySelector('#om-munti .om') && !document.querySelector('#om-munti .om.on'));
+  check(true, 'per-rubric opponent badges: filled ones green, the empty one stays yellow');
+  await guest.waitForFunction(() => document.querySelectorAll('.opp-marks .om.on').length === 7);
+  check(true, 'guest sees all seven of the host rubrics as filled');
+  const barW = await host.evaluate(() => parseFloat(document.getElementById('timebar-fill').style.width));
+  check(barW > 50 && barW < 100, 'time bar is draining: ' + barW + '%');
   // guest presses Gata (one empty field -> confirmation); host sees the grace banner
   await H.pressGata(guest, true);
   await host.waitForFunction(() => document.getElementById('round-banner').style.display !== 'none');
@@ -235,7 +242,7 @@ async function robotGame(browser, url) {
     const L = await H.currentLetter(page);
     await H.typeAnswers(page, { tari: H.validWord('tari', L, 0), orase: H.validWord('orase', L, 0), munti: H.unknownWord(L, 'r' + round) });
     // wait until the robot has written something, visible as progress dots
-    await page.waitForFunction(() => document.querySelectorAll('#opp-status .dots i.on').length > 0 || document.querySelector('#opp-status .chip.done'), null, { timeout: 45000 });
+    await page.waitForFunction(() => document.querySelectorAll('.opp-marks .om.on').length > 0 || document.querySelector('#opp-status .chip.done'), null, { timeout: 45000 });
     check(true, 'robot progress is visible during the round');
     await H.pressGata(page, true);
     await page.waitForSelector('#screen-results.active', { timeout: 20000 });

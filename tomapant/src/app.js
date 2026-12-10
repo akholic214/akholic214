@@ -56,6 +56,8 @@
     return names.slice(0, -1).join(', ') + ' și ' + names[names.length - 1];
   }
   function countFilled(a) { var n = 0; CATS.forEach(function (c) { if (a && E.normalise(a[c.id] || '')) n++; }); return n; }
+  /* One bit per rubric: which ones have something written in them. */
+  function maskOf(a) { var m = 0; CATS.forEach(function (c, i) { if (a && E.normalise(a[c.id] || '')) m |= (1 << i); }); return m; }
 
   var toastTimer = null;
   function toast(msg) {
@@ -285,7 +287,7 @@
   var local = freshLocal();
   function freshLocal() {
     return {
-      deadline: 0, closeAt: 0, startAt: 0, started: false, rtt: 0, finished: false, locked: false, answers: {}, filled: 0,
+      deadline: 0, closeAt: 0, startAt: 0, started: false, rtt: 0, finished: false, locked: false, answers: {}, filled: 0, mask: 0,
       draftTimer: null, timerInterval: null, lastTickSecond: -1, spinTimer: null, landTimer: null,
       reconnectTimer: null, reconnectUntil: 0, sheetTab: null, myReviews: {}, lastRoundShown: -1,
       hostTimers: {}, pingTimer: null, lastSeen: {}, lastPong: 0, lastBeat: 0, lastHostBeat: 0, disconnectedSince: {},
@@ -759,10 +761,13 @@
   }
   function hostBroadcastProgress() {
     var r = currentRound(); if (!r) return;
-    var counts = {};
-    state.players.forEach(function (p) { counts[p.id] = countFilled(p.id === me.id ? local.answers : r.drafts[p.id]); });
-    r.progress = counts;
-    broadcast('progress', { roundIndex: state.roundIndex, counts: counts });
+    var counts = {}, masks = {};
+    state.players.forEach(function (p) {
+      var a = p.id === me.id ? local.answers : r.drafts[p.id];
+      counts[p.id] = countFilled(a); masks[p.id] = maskOf(a);
+    });
+    r.progress = counts; r.masks = masks;
+    broadcast('progress', { roundIndex: state.roundIndex, counts: counts, masks: masks });
     renderOppStatus();
   }
   function hostAllHumansFinished(r) {
@@ -1027,7 +1032,7 @@
       }
       case 'progress': {
         var pr = currentRound(); if (!pr || m.roundIndex !== state.roundIndex) return;
-        pr.progress = m.counts || {}; renderOppStatus();
+        pr.progress = m.counts || {}; pr.masks = m.masks || {}; renderOppStatus();
         break;
       }
       case 'playerFinished': {
@@ -1135,7 +1140,9 @@
       var row = el('div', 'field-row ' + c.color);
       var lab = el('label'); lab.setAttribute('for', 'f-' + c.id);
       var ico = el('span', 'ico', c.icon); ico.setAttribute('aria-hidden', 'true');
-      lab.appendChild(ico); lab.appendChild(el('span', null, c.label));
+      var lt = el('span', 'lt'); lt.appendChild(ico); lt.appendChild(el('span', null, c.label));
+      var om = el('span', 'opp-marks'); om.id = 'om-' + c.id;
+      lab.appendChild(lt); lab.appendChild(om);
       var inp = el('input', 'input'); inp.id = 'f-' + c.id; inp.type = 'text'; inp.maxLength = 60;
       inp.setAttribute('autocomplete', 'off'); inp.setAttribute('autocorrect', 'off'); inp.setAttribute('autocapitalize', 'words'); inp.setAttribute('spellcheck', 'false');
       inp.setAttribute('enterkeyhint', i < CATS.length - 1 ? 'next' : 'done');
@@ -1162,7 +1169,9 @@
   }
   function answersChanged() {
     var n = countFilled(local.answers);
-    var countChanged = n !== local.filled; local.filled = n;
+    var mask = maskOf(local.answers);
+    var countChanged = mask !== local.mask; local.filled = n; local.mask = mask;
+    $('btn-finish').dataset.count = n + '/' + CATS.length;
     $('btn-finish').classList.toggle('ready', n === CATS.length && !local.finished && !local.locked);
     renderSheetLive();
     if (me.isHost) {
@@ -1189,7 +1198,8 @@
     var r = currentRound(); if (!r) return;
     if (!resuming || local.lastRoundShown !== state.roundIndex) { local.answers = {}; local.finished = false; local.locked = false; }
     local.lastRoundShown = state.roundIndex;
-    local.started = false; local.filled = countFilled(local.answers);
+    local.started = false; local.filled = countFilled(local.answers); local.mask = maskOf(local.answers);
+    $('btn-finish').dataset.count = local.filled + '/' + CATS.length;
     buildFields();
     CATS.forEach(function (c) { fieldInputs[c.id].value = local.answers[c.id] || ''; updateMark(c.id); });
     $('round-num').textContent = String(state.roundIndex + 1); $('round-total').textContent = String(state.totalRounds);
@@ -1267,6 +1277,9 @@
     var urgent = local.started && ms <= 10000 && ms > 0;
     $('ring').classList.toggle('urgent', urgent);
     $('ring-fg').style.strokeDashoffset = String(169.65 * (1 - ms / total));
+    var frac = ms / total; var bar = $('timebar');
+    $('timebar-fill').style.width = (frac * 100).toFixed(1) + '%';
+    bar.classList.toggle('mid', frac <= 0.5 && frac > 0.2 && !urgent); bar.classList.toggle('low', frac <= 0.2 || urgent);
     var sec = Math.ceil(ms / 1000);
     if (urgent && sec !== local.lastTickSecond) { local.lastTickSecond = sec; sfx.tick(); }
     if (ms === 0 && local.started && !local.locked) {
@@ -1277,20 +1290,43 @@
   function renderOppStatus() {
     var box = $('opp-status'); if (!box) return; box.innerHTML = '';
     var r = currentRound();
-    otherPlayers().forEach(function (p) {
+    var others = otherPlayers();
+    var compact = others.length > 2; // with many opponents the chips show only the character and the count
+    others.forEach(function (p) {
       var done = r && r.finishedBy && r.finishedBy.indexOf(p.id) >= 0;
       var chip = el('span', 'chip' + (done ? ' done' : '') + (!p.connected ? ' off' : ''));
+      chip.title = p.name;
       chip.appendChild(avatarNode(p.id, 'sm'));
-      chip.appendChild(el('span', 'cn', p.name));
-      if (!p.connected) chip.appendChild(el('span', 'st', 'deconectat'));
-      else if (done) chip.appendChild(el('span', 'st', 'a terminat ✓'));
-      else {
-        var n = r && r.progress ? (r.progress[p.id] || 0) : 0;
-        var dots = el('span', 'dots'); dots.setAttribute('aria-label', n + ' din 7 rubrici');
-        for (var i = 0; i < CATS.length; i++) dots.appendChild(el('i', i < n ? 'on' : ''));
-        chip.appendChild(dots);
-      }
+      if (!compact) chip.appendChild(el('span', 'cn', p.name));
+      var n = r && r.progress ? (r.progress[p.id] || 0) : 0;
+      if (!p.connected) chip.appendChild(el('span', 'st', compact ? '⚠' : 'deconectat'));
+      else if (done) chip.appendChild(el('span', 'st', compact ? '✓' : 'a terminat ✓'));
+      else { var c = el('span', 'cnt', n + '/' + CATS.length); c.setAttribute('aria-label', n + ' din 7 rubrici'); chip.appendChild(c); }
       box.appendChild(chip);
+    });
+    renderRowMarks();
+  }
+  /* On each of my rows: one badge per opponent, yellow while that rubric is empty, green with a tick once filled. */
+  function renderRowMarks() {
+    var r = currentRound();
+    CATS.forEach(function (c, i) {
+      var box = $('om-' + c.id); if (!box) return;
+      var others = otherPlayers();
+      box.classList.toggle('many', others.length > 3);
+      var keep = {};
+      others.forEach(function (p) {
+        keep[p.id] = true;
+        var b = box.querySelector('[data-pid="' + p.id + '"]');
+        if (!b) {
+          b = el('span', 'om pc' + (playerIndex(p.id) % 5), p.avatar || '🙂'); b.dataset.pid = p.id;
+          box.appendChild(b);
+        }
+        var on = !!(r && r.masks && ((r.masks[p.id] || 0) >> i) & 1);
+        if (on !== b.classList.contains('on')) b.classList.toggle('on', on);
+        b.classList.toggle('gone', !p.connected);
+        b.title = p.name + (on ? ' a completat ' : ' nu a completat încă ') + c.label;
+      });
+      Array.prototype.slice.call(box.children).forEach(function (b) { if (!keep[b.dataset.pid]) b.remove(); });
     });
   }
   function onPlayerFinishedUI(pid, closeInMs) {
