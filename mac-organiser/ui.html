@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Organiser</title>
+<style>
+:root{--bg:#f5f5f7;--panel:#fff;--side:#ebebee;--text:#1d1d1f;--muted:#6e6e73;--line:#dedee3;--accent:#2f6fed;--accent-soft:#e7efff;--danger:#d93025;--ok:#1e8e3e;--field:#fff;--hover:rgba(120,120,128,.12)}
+@media (prefers-color-scheme:dark){:root{--bg:#1c1c1e;--panel:#2c2c2e;--side:#242426;--text:#f5f5f7;--muted:#a1a1a6;--line:#3a3a3c;--accent:#5b8cff;--accent-soft:#2a3550;--danger:#ff6b5f;--ok:#4cd17a;--field:#1c1c1e;--hover:rgba(200,200,210,.1)}}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;color:var(--text);background:var(--bg);display:flex;height:100vh;overflow:hidden}
+nav{width:200px;background:var(--side);border-right:1px solid var(--line);padding:20px 10px 14px;display:flex;flex-direction:column;gap:2px;flex-shrink:0}
+.brand{font-weight:700;font-size:18px;padding:0 10px 16px}
+.brand small{display:block;font-weight:400;color:var(--muted);font-size:12px}
+.tab{all:unset;cursor:pointer;padding:7px 10px;border-radius:7px;color:var(--text)}
+.tab:hover{background:var(--hover)}
+.tab.active{background:var(--accent);color:#fff}
+nav .spacer{flex:1}
+#saved{font-size:12px;color:var(--muted);padding:6px 10px;min-height:28px}
+main{flex:1;overflow:auto;padding:28px 36px 80px}
+section{max-width:920px;display:none}
+section.show{display:block}
+h1{font-size:24px;margin:0 0 4px}
+h2{font-size:16px;margin:0 0 4px}
+.sub,.muted{color:var(--muted)}
+.sub{margin:0 0 20px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin-bottom:16px}
+.card>p.muted{margin:0 0 14px}
+.hero{display:flex;align-items:center;justify-content:space-between;gap:20px}
+.big{font-size:30px;font-weight:700;letter-spacing:-.5px}
+.btn{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--panel);color:var(--text);padding:7px 14px;border-radius:8px}
+.btn:hover{background:var(--hover)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.lg{padding:11px 22px;font-size:15px}
+.btn.danger{color:var(--danger)}
+.btn:disabled{opacity:.5;cursor:default}
+.link{all:unset;cursor:pointer;color:var(--accent);font-size:13px}
+.link:hover{text-decoration:underline}
+.actions{display:flex;gap:10px;align-items:center;flex-shrink:0}
+input[type=text],input[type=number],input[type=time],select{font:inherit;color:var(--text);background:var(--field);border:1px solid var(--line);border-radius:7px;padding:6px 9px;width:100%;min-width:0}
+input:focus,select:focus{outline:2px solid var(--accent);outline-offset:-1px;border-color:transparent}
+input:disabled{opacity:.5}
+input[type=checkbox],input[type=radio]{accent-color:var(--accent);width:15px;height:15px;margin:0;vertical-align:-2px}
+.grid{display:grid;gap:8px;align-items:center}
+.cats{grid-template-columns:150px 1fr 250px 28px}
+.rules{grid-template-columns:1fr 290px 28px}
+.colhead{font-size:12px;color:var(--muted);font-weight:600}
+.dest{display:flex;gap:6px}
+.dest .btn{padding:6px 10px;font-size:13px;flex-shrink:0}
+.x{all:unset;cursor:pointer;color:var(--muted);font-size:18px;text-align:center;border-radius:6px;line-height:28px}
+.x:hover{color:var(--danger);background:var(--hover)}
+.addrow{margin-top:12px}
+.group{padding:14px 18px}
+.ghead{display:flex;align-items:center;gap:10px}
+.ghead b{font-size:15px}
+.ghead .muted{margin-left:auto;font-size:13px}
+ul.files{list-style:none;margin:10px 0 0;padding:0}
+ul.files li{display:flex;gap:10px;align-items:center;padding:5px 0 5px 4px;border-top:1px solid var(--line)}
+ul.files li .name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+.tag{font-size:11.5px;color:var(--muted);background:var(--hover);padding:1px 7px;border-radius:10px;white-space:nowrap}
+.size{font-size:12.5px;color:var(--muted);width:70px;text-align:right}
+.banner{border-radius:10px;padding:12px 16px;margin-bottom:16px;display:flex;align-items:center;gap:12px}
+.banner.ok{background:var(--accent-soft)}
+.banner.warn{background:rgba(217,48,37,.1);color:var(--danger)}
+.banner .actions{margin-left:auto}
+.empty{text-align:center;padding:40px 20px}
+.empty .big{font-size:22px}
+.line{display:flex;align-items:center;gap:12px;padding:9px 0;border-top:1px solid var(--line)}
+.line:first-of-type{border-top:0}
+.line .grow{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.ok-dot{color:var(--ok)} .bad-dot{color:var(--danger)}
+.field{display:flex;align-items:center;gap:12px;margin:10px 0}
+.field>label:first-child{width:230px;flex-shrink:0}
+.field input[type=number]{width:90px}
+.field select{width:auto}
+.check{display:flex;gap:9px;align-items:center;cursor:pointer;margin:8px 0}
+.toggle-row{display:grid;grid-template-columns:330px 200px;gap:12px;align-items:center;margin:8px 0}
+#toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(30px);background:var(--text);color:var(--bg);padding:9px 16px;border-radius:9px;opacity:0;transition:.25s;pointer-events:none;max-width:70vw}
+#toast.show{opacity:1;transform:translateX(-50%)}
+#toast.bad{background:var(--danger);color:#fff}
+.closed{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;flex-direction:column;z-index:9}
+code{font:12.5px ui-monospace,Menlo,monospace;background:var(--hover);padding:1px 5px;border-radius:5px}
+</style>
+</head>
+<body>
+<nav>
+  <div class="brand">Organiser<small>Your all in one sorter</small></div>
+  <button class="tab active" data-tab="organise">Organise</button>
+  <button class="tab" data-tab="rules">Rules</button>
+  <button class="tab" data-tab="folders">Folders</button>
+  <button class="tab" data-tab="dupes">Duplicates</button>
+  <button class="tab" data-tab="history">History and undo</button>
+  <button class="tab" data-tab="settings">Settings</button>
+  <div class="spacer"></div>
+  <div id="saved"></div>
+  <button class="tab" id="quit">Quit Organiser</button>
+</nav>
+
+<main>
+<section id="v-organise" class="show">
+  <h1>Organise</h1>
+  <p class="sub" id="orgSub">Checking your folders…</p>
+  <div id="result"></div>
+  <div class="card hero">
+    <div><div class="big" id="count">…</div><div class="muted" id="countSub"></div></div>
+    <div class="actions">
+      <button class="btn" id="refresh">Refresh</button>
+      <button class="btn primary lg" id="go" disabled>Organise now</button>
+    </div>
+  </div>
+  <div id="problems"></div>
+  <div id="plan"></div>
+</section>
+
+<section id="v-rules">
+  <h1>Rules</h1>
+  <p class="sub">Decide where things go. Changes save automatically.</p>
+  <div class="card">
+    <h2>Name rules</h2>
+    <p class="muted">If a file name contains any of these words, it goes to that folder. These are checked first, so they beat file types. Handy for uni modules, receipts or projects.</p>
+    <div class="grid rules" id="ruleRows"></div>
+    <button class="btn addrow" id="addRule">Add name rule</button>
+  </div>
+  <div class="card">
+    <h2>File types</h2>
+    <p class="muted">Sorted by extension. Leave "Send to" empty to make the folder right next to the file (for example Downloads/PDFs), or choose a fixed place like <code>~/Pictures</code>.</p>
+    <div class="grid cats" id="catRows"></div>
+    <button class="btn addrow" id="addCat">Add file type</button>
+  </div>
+  <div class="card">
+    <h2>Special cases</h2>
+    <div class="toggle-row">
+      <label class="check"><input type="checkbox" data-toggle="screenshots_folder"> Screenshots and screen recordings go to</label>
+      <input type="text" data-path="screenshots_folder" data-default="Screenshots">
+    </div>
+    <div class="toggle-row">
+      <label class="check"><input type="checkbox" data-toggle="other_folder"> Files of any other type go to</label>
+      <input type="text" data-path="other_folder" data-default="Other">
+    </div>
+    <p class="muted" style="margin:8px 0 0">Untick the second one to leave unknown files where they are.</p>
+  </div>
+</section>
+
+<section id="v-folders">
+  <h1>Folders</h1>
+  <p class="sub">The folders that get tidied. Only loose files are moved, folders inside them are left alone.</p>
+  <div class="card" id="folderList"></div>
+  <div class="card">
+    <h2>Add a folder</h2>
+    <div class="dest" style="margin-top:10px">
+      <input type="text" id="newFolder" placeholder="~/Documents/Uni">
+      <button class="btn" id="addFolderText">Add</button>
+      <button class="btn primary" id="addFolderPick">Choose folder…</button>
+    </div>
+  </div>
+</section>
+
+<section id="v-dupes">
+  <h1>Duplicates</h1>
+  <p class="sub">Finds identical files (same content, even with different names) in your folders and everything inside them.</p>
+  <div class="card hero">
+    <div class="muted">Nothing is deleted without asking. Extras go to the Trash, so you can still get them back.</div>
+    <div class="actions"><button class="btn primary" id="scan">Scan for duplicates</button></div>
+  </div>
+  <div id="dupes"></div>
+</section>
+
+<section id="v-history">
+  <h1>History and undo</h1>
+  <p class="sub">Every tidy is recorded. Undo puts every file back exactly where it was.</p>
+  <div class="card" id="runs"></div>
+</section>
+
+<section id="v-settings">
+  <h1>Settings</h1>
+  <p class="sub" id="dataDir"></p>
+  <div class="card">
+    <h2>Sorting</h2>
+    <div class="field"><label>Also split into date folders</label>
+      <select data-path="date_subfolders"><option value="none">No</option><option value="year">By year (PDFs/2026)</option><option value="month">By month (PDFs/2026-12)</option></select></div>
+    <div class="field"><label>Leave files changed in the last</label>
+      <input type="number" min="0" data-path="skip_recent_minutes" data-type="int"> <span class="muted">minutes (so downloads in progress are safe)</span></div>
+    <label class="check"><input type="checkbox" data-path="notifications"> Show a notification when sorting is done</label>
+  </div>
+  <div class="card">
+    <h2>Auto run</h2>
+    <p class="muted">Tidy up on a schedule without opening anything.</p>
+    <label class="check"><input type="checkbox" data-sched="enabled"> Run automatically</label>
+    <div class="field"><label>How often</label>
+      <select data-sched="frequency"><option value="daily">Every day at</option><option value="hourly">Every hour</option></select>
+      <input type="time" data-sched="time" style="width:120px"></div>
+    <p class="muted" id="schedStatus" style="margin:6px 0 0"></p>
+    <p class="muted" style="margin:6px 0 0;font-size:12.5px">If auto run doesn't move anything, macOS is blocking it: open System Settings, Privacy and Security, Full Disk Access, and add Python.</p>
+  </div>
+  <div class="card">
+    <h2>Always ignore</h2>
+    <div class="field"><label>Extensions</label><input type="text" data-path="skip_extensions" data-type="list"></div>
+    <div class="field"><label>Exact file names</label><input type="text" data-path="skip_names" data-type="list"></div>
+  </div>
+  <div class="card hero">
+    <div><h2>Start again</h2><div class="muted">Put every rule and setting back to how it came.</div></div>
+    <button class="btn danger" id="reset">Reset to defaults</button>
+  </div>
+</section>
+</main>
+<div id="toast"></div>
+
+<script>
+const TOKEN = "__TOKEN__";
+let cfg = null, info = {}, planData = null, selected = new Set(), dupGroups = [], saveTimer = null;
+const $ = s => document.querySelector(s);
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const plural = (n, w) => n + " " + w + (n === 1 ? "" : "s");
+
+async function api(name, body) {
+  let r;
+  try {
+    r = await fetch("/api/" + name, {method: "POST", headers: {"X-Token": TOKEN, "Content-Type": "application/json"}, body: JSON.stringify(body || {})});
+  } catch (e) { closedScreen(); throw e; }
+  const j = await r.json();
+  if (!r.ok) { toast(j.error || "Something went wrong", true); throw new Error(j.error); }
+  return j;
+}
+function toast(msg, bad) {
+  const t = $("#toast"); t.textContent = msg; t.className = "show" + (bad ? " bad" : "");
+  clearTimeout(t._h); t._h = setTimeout(() => t.className = "", 2600);
+}
+function fmtSize(n) {
+  if (n < 1024) return n + " B";
+  const u = ["KB","MB","GB","TB"]; let i = -1;
+  do { n /= 1024; i++; } while (n >= 1024 && i < u.length - 1);
+  return (n >= 10 ? n.toFixed(0) : n.toFixed(1)) + " " + u[i];
+}
+function getPath(o, p) { return p.split(".").reduce((a, k) => a == null ? a : a[k], o); }
+function setPath(o, p, v) { const k = p.split("."), last = k.pop(); k.reduce((a, x) => a[x], o)[last] = v; }
+function closedScreen() {
+  document.body.innerHTML = '<div class="closed"><div class="big">Organiser is closed</div><p class="muted">Open it again from the Organiser app whenever you like.</p></div>';
+}
+
+/* ---------- saving ---------- */
+function queueSave(now) {
+  $("#saved").textContent = "Saving…";
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(saveNow, now ? 0 : 450);
+}
+async function saveNow() {
+  const r = await api("save", {config: cfg});
+  info.folder_status = r.folder_status;
+  planData = null;
+  $("#saved").textContent = "All changes saved";
+}
+
+/* ---------- tabs ---------- */
+document.querySelectorAll(".tab[data-tab]").forEach(b => b.onclick = () => showTab(b.dataset.tab));
+function showTab(name) {
+  document.querySelectorAll(".tab[data-tab]").forEach(b => b.classList.toggle("active", b.dataset.tab === name));
+  document.querySelectorAll("section").forEach(s => s.classList.toggle("show", s.id === "v-" + name));
+  ({organise: loadPlan, rules: renderRules, folders: renderFolders, history: loadHistory, settings: renderSettings, dupes: () => {}})[name]();
+}
+
+/* ---------- organise ---------- */
+async function loadPlan() {
+  $("#count").textContent = "…"; $("#go").disabled = true;
+  planData = await api("preview");
+  selected = new Set(planData.moves.map((m, i) => i));
+  renderPlan();
+}
+function renderPlan() {
+  const moves = planData.moves;
+  $("#orgSub").textContent = planData.folders.length ? "Tidying " + planData.folders.join(", ") : "No folders chosen yet. Add some in Folders.";
+  $("#problems").innerHTML = planData.problems.map(p => '<div class="banner warn">' + esc(p) + "</div>").join("");
+  if (!moves.length) {
+    $("#count").textContent = "All tidy";
+    $("#countSub").textContent = "Nothing to sort right now.";
+    $("#plan").innerHTML = "";
+    $("#go").disabled = true;
+    return;
+  }
+  const groups = {}, order = [];
+  moves.forEach((m, i) => {
+    if (!groups[m.dest_dir]) { groups[m.dest_dir] = {label: m.dest_label, dir: m.dest_dir, items: []}; order.push(m.dest_dir); }
+    groups[m.dest_dir].items.push(i);
+  });
+  order.sort((a, b) => groups[a].label.localeCompare(groups[b].label));
+  $("#plan").innerHTML = order.map((d, gi) => {
+    const g = groups[d], size = g.items.reduce((s, i) => s + moves[i].size, 0);
+    return '<div class="card group"><div class="ghead"><input type="checkbox" data-g="' + gi + '"><b>' + esc(g.label) + "</b>" +
+      '<span class="muted">' + plural(g.items.length, "file") + " · " + fmtSize(size) + "</span></div>" +
+      '<ul class="files">' + g.items.map(i => '<li><input type="checkbox" data-f="' + i + '" id="f' + i + '"><label class="name" for="f' + i + '" title="' + esc(moves[i].from) + '">' + esc(moves[i].name) + "</label>" +
+        '<span class="tag">' + esc(moves[i].reason) + '</span><span class="size">' + fmtSize(moves[i].size) + "</span></li>").join("") + "</ul></div>";
+  }).join("");
+  planData.groupItems = order.map(d => groups[d].items);
+  syncChecks();
+}
+function syncChecks() {
+  document.querySelectorAll("[data-f]").forEach(c => c.checked = selected.has(+c.dataset.f));
+  document.querySelectorAll("[data-g]").forEach(c => {
+    const items = planData.groupItems[+c.dataset.g], n = items.filter(i => selected.has(i)).length;
+    c.checked = n === items.length; c.indeterminate = n > 0 && n < items.length;
+  });
+  const n = selected.size, total = planData.moves.length;
+  $("#count").textContent = plural(total, "file") + " to sort";
+  $("#countSub").textContent = n === total ? "Untick anything you want to leave where it is." : n + " of " + total + " selected";
+  $("#go").disabled = !n;
+  $("#go").textContent = n === total ? "Organise now" : "Organise " + plural(n, "file");
+}
+$("#plan").addEventListener("change", e => {
+  const t = e.target;
+  if (t.dataset.f !== undefined) t.checked ? selected.add(+t.dataset.f) : selected.delete(+t.dataset.f);
+  if (t.dataset.g !== undefined) planData.groupItems[+t.dataset.g].forEach(i => t.checked ? selected.add(i) : selected.delete(i));
+  syncChecks();
+});
+$("#refresh").onclick = loadPlan;
+$("#go").onclick = async () => {
+  const all = selected.size === planData.moves.length;
+  const only = all ? null : planData.moves.filter((m, i) => selected.has(i)).map(m => m.from);
+  $("#go").disabled = true; $("#go").textContent = "Sorting…";
+  const r = await api("organise", {only});
+  showResult(r);
+  loadPlan();
+};
+function showResult(r) {
+  const errs = r.errors.length ? '<div class="muted">' + r.errors.map(esc).join("<br>") + "</div>" : "";
+  $("#result").innerHTML = r.moved
+    ? '<div class="banner ok"><div><b>Done. Moved ' + plural(r.moved, "file") + ".</b>" + errs + '</div><div class="actions"><button class="btn" data-undo="' + esc(r.run) + '">Undo</button></div></div>'
+    : '<div class="banner warn"><div><b>Nothing was moved.</b>' + errs + "</div></div>";
+}
+document.addEventListener("click", async e => {
+  const u = e.target.closest("[data-undo]");
+  if (!u) return;
+  u.disabled = true;
+  const r = await api("undo", {id: u.dataset.undo || null});
+  toast(r.message + (r.errors.length ? " " + r.errors.length + " couldn't be found." : ""));
+  $("#result").innerHTML = "";
+  if ($("#v-history").classList.contains("show")) loadHistory(); else loadPlan();
+});
+
+/* ---------- rules ---------- */
+function destCell(path, ph) {
+  return '<div class="dest"><input type="text" data-path="' + path + '" value="' + esc(getPath(cfg, path)) + '" placeholder="' + esc(ph) + '"><button class="btn" data-pick="' + path + '">Choose…</button></div>';
+}
+function renderRules() {
+  $("#ruleRows").innerHTML = (cfg.keyword_rules.length ? '<div class="colhead">If the name contains (comma separated)</div><div class="colhead">Send to</div><div></div>' : '<div class="muted" style="grid-column:1/-1">No name rules yet.</div>') +
+    cfg.keyword_rules.map((r, i) =>
+      '<input type="text" data-path="keyword_rules.' + i + '.keywords" data-type="list" value="' + esc(r.keywords.join(", ")) + '" placeholder="thermo, heat transfer">' +
+      destCell("keyword_rules." + i + ".destination", "~/Documents/Uni/Thermodynamics") +
+      '<button class="x" title="Remove" data-del="keyword_rules.' + i + '">×</button>').join("");
+  $("#catRows").innerHTML = '<div class="colhead">Folder name</div><div class="colhead">Extensions (comma separated)</div><div class="colhead">Send to</div><div></div>' +
+    cfg.categories.map((c, i) =>
+      '<input type="text" data-path="categories.' + i + '.name" value="' + esc(c.name) + '">' +
+      '<input type="text" data-path="categories.' + i + '.extensions" data-type="list" value="' + esc(c.extensions.join(", ")) + '">' +
+      destCell("categories." + i + ".destination", "Next to the file") +
+      '<button class="x" title="Remove" data-del="categories.' + i + '">×</button>').join("");
+  document.querySelectorAll("[data-toggle]").forEach(t => {
+    const key = t.dataset.toggle, input = document.querySelector('input[type=text][data-path="' + key + '"]');
+    t.checked = !!cfg[key]; input.value = cfg[key] || input.dataset.default; input.disabled = !cfg[key];
+  });
+}
+$("#addRule").onclick = () => { cfg.keyword_rules.push({keywords: [], destination: ""}); renderRules(); document.querySelector('[data-path="keyword_rules.' + (cfg.keyword_rules.length - 1) + '.keywords"]').focus(); };
+$("#addCat").onclick = () => { cfg.categories.push({name: "", extensions: [], destination: ""}); renderRules(); document.querySelector('[data-path="categories.' + (cfg.categories.length - 1) + '.name"]').focus(); };
+document.addEventListener("change", e => {
+  const t = e.target;
+  if (!t.dataset.toggle) return;
+  const key = t.dataset.toggle, input = document.querySelector('input[type=text][data-path="' + key + '"]');
+  input.disabled = !t.checked;
+  cfg[key] = t.checked ? (input.value.trim() || input.dataset.default) : "";
+  queueSave(true);
+});
+
+/* ---------- generic editing ---------- */
+document.addEventListener("input", e => {
+  const el = e.target, p = el.dataset.path;
+  if (!p || !cfg) return;
+  let v;
+  if (el.type === "checkbox") v = el.checked;
+  else if (el.dataset.type === "list") v = el.value.split(",").map(s => s.trim()).filter(Boolean);
+  else if (el.dataset.type === "int") v = parseInt(el.value, 10) || 0;
+  else v = el.value;
+  setPath(cfg, p, v);
+  queueSave();
+});
+document.addEventListener("click", async e => {
+  const del = e.target.closest("[data-del]"), pick = e.target.closest("[data-pick]");
+  if (del) {
+    const k = del.dataset.del.split("."), idx = +k.pop();
+    getPath(cfg, k.join(".")).splice(idx, 1);
+    renderRules(); queueSave(true);
+  }
+  if (pick) {
+    const r = await api("pick", {prompt: "Where should these files go?"});
+    if (r.error) return toast(r.error, true);
+    if (!r.path) return;
+    setPath(cfg, pick.dataset.pick, r.path);
+    pick.previousElementSibling.value = r.path;
+    queueSave(true);
+  }
+});
+
+/* ---------- folders ---------- */
+function renderFolders() {
+  const st = info.folder_status || {};
+  $("#folderList").innerHTML = cfg.folders.length ? cfg.folders.map((f, i) =>
+    '<div class="line"><span class="' + (st[f] === false ? "bad-dot" : "ok-dot") + '">●</span><span class="grow">' + esc(f) +
+    (st[f] === false ? ' <span class="tag">not found</span>' : "") + '</span><button class="link" data-reveal="' + esc(f) + '">Open</button>' +
+    '<button class="x" title="Stop tidying this folder" data-rmfolder="' + i + '">×</button></div>').join("")
+    : '<p class="muted" style="margin:0">No folders yet. Add one below.</p>';
+}
+async function addFolder(path) {
+  path = (path || "").trim();
+  if (!path) return;
+  if (cfg.folders.includes(path)) return toast("Already in the list");
+  cfg.folders.push(path);
+  clearTimeout(saveTimer); await saveNow();
+  renderFolders(); toast("Added " + path);
+}
+$("#addFolderText").onclick = () => { addFolder($("#newFolder").value); $("#newFolder").value = ""; };
+$("#newFolder").onkeydown = e => { if (e.key === "Enter") $("#addFolderText").click(); };
+$("#addFolderPick").onclick = async () => {
+  const r = await api("pick", {prompt: "Choose a folder to keep tidy"});
+  if (r.error) return toast(r.error, true);
+  if (r.path) addFolder(r.path);
+};
+document.addEventListener("click", async e => {
+  const rm = e.target.closest("[data-rmfolder]"), rv = e.target.closest("[data-reveal]");
+  if (rm) { cfg.folders.splice(+rm.dataset.rmfolder, 1); clearTimeout(saveTimer); await saveNow(); renderFolders(); }
+  if (rv) { const r = await api("reveal", {path: rv.dataset.reveal}); if (!r.ok) toast(r.error, true); }
+});
+
+/* ---------- duplicates ---------- */
+$("#scan").onclick = async () => {
+  $("#scan").disabled = true; $("#scan").textContent = "Scanning…";
+  $("#dupes").innerHTML = "";
+  try { dupGroups = (await api("duplicates")).groups; } finally { $("#scan").disabled = false; $("#scan").textContent = "Scan again"; }
+  renderDupes();
+};
+function renderDupes() {
+  if (!dupGroups.length) { $("#dupes").innerHTML = '<div class="card empty"><div class="big">No duplicates</div><p class="muted">Every file is one of a kind.</p></div>'; return; }
+  const waste = dupGroups.reduce((s, g) => s + g.size * (g.files.length - 1), 0);
+  const extras = dupGroups.reduce((s, g) => s + g.files.length - 1, 0);
+  $("#dupes").innerHTML = '<div class="banner ok"><div><b>' + plural(dupGroups.length, "set") + " of duplicates.</b> Moving the extras frees " + fmtSize(waste) +
+    '.<div class="muted">The oldest copy is kept by default. Pick a different one if you like.</div></div><div class="actions"><button class="btn primary" id="trashExtras">Move ' + plural(extras, "extra") + " to Trash</button></div></div>" +
+    dupGroups.map((g, gi) => '<div class="card group"><div class="ghead"><b>' + esc(g.files[0].short.split("/").pop()) + '</b><span class="muted">' + g.files.length + " copies · " + fmtSize(g.size) + " each</span></div>" +
+      '<ul class="files">' + g.files.map((f, fi) => '<li><input type="radio" name="keep' + gi + '" value="' + fi + '" id="k' + gi + "_" + fi + '"' + (fi === 0 ? " checked" : "") + '>' +
+        '<label class="name" for="k' + gi + "_" + fi + '">' + esc(f.short) + '</label><span class="tag">' + new Date(f.mtime * 1000).toLocaleDateString() + '</span><button class="link" data-reveal="' + esc(f.path) + '">Show</button></li>').join("") + "</ul></div>").join("");
+  $("#trashExtras").onclick = trashExtras;
+}
+async function trashExtras() {
+  const paths = [];
+  dupGroups.forEach((g, gi) => {
+    const keep = +document.querySelector('input[name="keep' + gi + '"]:checked').value;
+    g.files.forEach((f, fi) => { if (fi !== keep) paths.push(f.path); });
+  });
+  if (!confirm("Move " + plural(paths.length, "file") + " to the Trash? You can still get them back from the Trash.")) return;
+  const r = await api("trash", {paths});
+  toast("Moved " + plural(r.trashed, "file") + " to the Trash" + (r.errors.length ? ", " + r.errors.length + " failed" : ""), !!r.errors.length);
+  $("#scan").click();
+}
+
+/* ---------- history ---------- */
+async function loadHistory() {
+  const runs = (await api("history")).runs;
+  const who = {manual: "Organise now", quick: "Quick Sort", auto: "Auto run"};
+  $("#runs").innerHTML = runs.length ? runs.map(r =>
+    '<div class="line"><div class="grow"><b>' + esc(new Date(r.time).toLocaleString([], {dateStyle: "medium", timeStyle: "short"})) + "</b> · " + plural(r.count, "file") +
+    ' <span class="tag">' + esc(who[r.trigger] || r.trigger) + '</span><div class="muted" style="font-size:13px">' + esc(r.summary) + "</div></div>" +
+    (r.undone ? '<span class="muted">Undone</span>' : '<button class="btn" data-undo="' + esc(r.id) + '">Undo</button>') + "</div>").join("")
+    : '<p class="muted" style="margin:0">Nothing sorted yet.</p>';
+}
+
+/* ---------- settings ---------- */
+function renderSettings() {
+  $("#dataDir").textContent = "Saved in " + info.data_dir + "/config.json. Changes save automatically.";
+  document.querySelectorAll("#v-settings [data-path]").forEach(el => {
+    const v = getPath(cfg, el.dataset.path);
+    if (el.type === "checkbox") el.checked = !!v;
+    else el.value = Array.isArray(v) ? v.join(", ") : v;
+  });
+  const s = cfg.schedule;
+  $('[data-sched="enabled"]').checked = s.enabled;
+  $('[data-sched="frequency"]').value = s.frequency;
+  $('[data-sched="time"]').value = String(s.hour).padStart(2, "0") + ":" + String(s.minute).padStart(2, "0");
+  $('[data-sched="time"]').style.visibility = s.frequency === "daily" ? "visible" : "hidden";
+  $("#schedStatus").textContent = !info.is_mac ? "Auto run only works on a Mac." : s.enabled ? "On, " + (s.frequency === "hourly" ? "every hour." : "every day at " + $('[data-sched="time"]').value + ".") : "Off.";
+}
+document.querySelectorAll("[data-sched]").forEach(el => el.addEventListener("change", async () => {
+  const [h, m] = ($('[data-sched="time"]').value || "21:00").split(":").map(Number);
+  cfg.schedule = {enabled: $('[data-sched="enabled"]').checked, frequency: $('[data-sched="frequency"]').value, hour: h, minute: m};
+  clearTimeout(saveTimer); await saveNow();
+  const r = await api("schedule", {schedule: cfg.schedule});
+  cfg.schedule = r.config.schedule; renderSettings(); toast(r.message);
+}));
+$("#reset").onclick = async () => {
+  if (!confirm("Reset every rule, folder and setting to the defaults? Your files and history are not touched.")) return;
+  clearTimeout(saveTimer);
+  const r = await api("reset"); cfg = r.config; info.folder_status = r.folder_status; renderSettings(); toast("Back to defaults");
+};
+
+/* ---------- start ---------- */
+$("#quit").onclick = async () => { await api("quit").catch(() => {}); closedScreen(); };
+setInterval(() => api("beat").catch(() => {}), 15000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) api("beat").catch(() => {}); });
+(async () => {
+  info = await api("state");
+  cfg = info.config;
+  loadPlan();
+})();
+</script>
+</body>
+</html>

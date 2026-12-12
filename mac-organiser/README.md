@@ -1,46 +1,71 @@
-# Mac Organiser
+# Organiser
 
-One click and your Downloads and Desktop get sorted into folders: Images, PDFs, Documents, Spreadsheets, Presentations, Videos, Audio, Archives, Installers, Code, Engineering, Screenshots and Other.
+An all in one sorter for your Mac. Open it, see exactly what will move, and click one button. Everything is customisable and every tidy can be undone.
 
-Nothing to install. It only uses Python 3, which macOS offers to install the first time you run `python3` (or run `xcode-select --install`).
+![Organiser control panel](screenshot.png)
 
-## Use it
+Nothing to install. It only uses Python 3, which macOS offers to set up the first time it's needed (or run `xcode-select --install` in Terminal).
 
-1. Download this folder to your Mac (for example into Documents).
-2. Double-click `Organise.command`. If macOS blocks it, right-click it and choose Open.
-3. Allow access to Downloads and Desktop when macOS asks.
+## Getting started
 
-Want a real app icon for the Dock with no Terminal window? Run this once in Terminal:
+1. Download this `mac-organiser` folder and put it somewhere permanent, like your Documents folder.
+2. Double-click **Open Organiser.command**. The control panel opens in your browser.
+   If macOS blocks it, right-click it and choose Open. Allow access to Downloads and Desktop when asked.
+3. Check the list and click **Organise now**.
+
+### Make it a proper app (recommended)
+
+Open Terminal in this folder and run this once:
 
 ```
-cd path/to/mac-organiser
 zsh make_app.sh
 ```
 
-Then drag `Organiser.app` into your Dock.
+This makes two apps you can drag into your Dock:
 
-## Handy commands
+- **Organiser.app** opens the control panel
+- **Quick Sort.app** tidies straight away with your saved rules, no window
 
-```
-python3 organiser.py --dry-run     # preview, moves nothing
-python3 organiser.py --undo        # put everything back from the last run
-python3 organiser.py ~/Documents   # sort a different folder
-```
+## What's in the control panel
+
+| Screen | What it does |
+| --- | --- |
+| Organise | Shows every file that will move and where. Untick anything you want left alone, then click Organise now. |
+| Rules | **Name rules**: if a file name contains a word (like "thermo"), send it to a folder (like `~/Documents/Uni/Thermodynamics`). **File types**: rename, add or remove categories, change extensions, or send a type somewhere fixed (like Images to `~/Pictures`). **Special cases**: screenshots folder, and what happens to unknown files. |
+| Folders | Choose which folders get tidied. Downloads and Desktop to start with. |
+| Duplicates | Finds identical files, even with different names. You pick which copy to keep and the extras go to the Trash. |
+| History and undo | Every tidy is listed. One click puts all of its files back. |
+| Settings | Date folders (PDFs/2026-12), skip files changed in the last few minutes, notifications, auto run every day or every hour, ignore lists, reset to defaults. |
+
+Changes save automatically to `~/.organiser/config.json`.
 
 ## Safety
 
-- Never overwrites. Duplicates become `file (1).pdf`.
-- Leaves existing folders, hidden files and unfinished downloads alone.
-- Every run is logged in `~/.organiser_logs` so it can be undone.
+- Never overwrites. A clash becomes `file (1).pdf`.
+- Only loose files are moved. Folders inside your folders are left alone.
+- Hidden files, unfinished downloads and files changed in the last 2 minutes are skipped.
+- System folders are blocked.
+- Duplicates go to the Trash, never straight to deletion.
+- The control panel only runs on your own computer and closes itself a few minutes after you close the tab.
 
-## Change the rules
+## Command line (optional)
 
-Edit `config.json`. Add an extension to a category, add a new category, or change which folders get sorted.
+```
+python3 organiser.py              # tidy now
+python3 organiser.py --dry-run    # preview only
+python3 organiser.py --undo       # undo the last tidy
+python3 organiser.py ~/Documents  # tidy a different folder
+```
 
-## Ideas for next time
+## If something doesn't work
 
-- Sort by date as well (for example `PDFs/2026-12`)
-- Uni mode: send files to module folders by keywords in the filename
-- Auto run on a schedule with launchd
-- Find and remove duplicate files
-- Menu bar app with a small window (rumps or SwiftUI)
+- **"Can't read Downloads"**: System Settings, Privacy and Security, Files and Folders, and allow Terminal or Python.
+- **Auto run doesn't move anything**: System Settings, Privacy and Security, Full Disk Access, and add Python.
+- **Moved the folder and the Dock apps stopped working**: run `zsh make_app.sh` again.
+
+## Files
+
+- `app.py` runs the control panel
+- `ui.html` is the control panel page
+- `organiser.py` does the sorting, undo, duplicates and auto run
+- `default_config.json` holds the starting rules

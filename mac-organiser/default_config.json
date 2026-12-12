@@ -1,0 +1,25 @@
+{
+  "folders": ["~/Downloads", "~/Desktop"],
+  "categories": [
+    {"name": "Images", "extensions": [".jpg", ".jpeg", ".png", ".gif", ".heic", ".webp", ".bmp", ".tiff", ".svg", ".raw"], "destination": ""},
+    {"name": "PDFs", "extensions": [".pdf"], "destination": ""},
+    {"name": "Documents", "extensions": [".doc", ".docx", ".txt", ".rtf", ".pages", ".odt", ".md", ".tex"], "destination": ""},
+    {"name": "Spreadsheets", "extensions": [".xls", ".xlsx", ".csv", ".numbers", ".ods"], "destination": ""},
+    {"name": "Presentations", "extensions": [".ppt", ".pptx", ".key", ".odp"], "destination": ""},
+    {"name": "Videos", "extensions": [".mp4", ".mov", ".avi", ".mkv", ".webm", ".m4v"], "destination": ""},
+    {"name": "Audio", "extensions": [".mp3", ".wav", ".m4a", ".aac", ".flac", ".ogg"], "destination": ""},
+    {"name": "Archives", "extensions": [".zip", ".rar", ".7z", ".tar", ".gz", ".tgz", ".bz2"], "destination": ""},
+    {"name": "Installers", "extensions": [".dmg", ".pkg", ".app"], "destination": ""},
+    {"name": "Code", "extensions": [".py", ".js", ".ts", ".html", ".css", ".json", ".c", ".cpp", ".m", ".ipynb", ".sh", ".java"], "destination": ""},
+    {"name": "Engineering", "extensions": [".dwg", ".dxf", ".step", ".stp", ".stl", ".mat", ".slx", ".xmcd", ".mph"], "destination": ""}
+  ],
+  "keyword_rules": [],
+  "screenshots_folder": "Screenshots",
+  "other_folder": "Other",
+  "date_subfolders": "none",
+  "skip_recent_minutes": 2,
+  "notifications": true,
+  "skip_names": [".DS_Store", ".localized", "Organise.command", "Open Organiser.command", "Organiser.app", "Quick Sort.app"],
+  "skip_extensions": [".crdownload", ".part", ".partial", ".download", ".tmp"],
+  "schedule": {"enabled": false, "frequency": "daily", "hour": 21, "minute": 0}
+}
