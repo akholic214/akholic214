@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="170mm" height="112mm" viewBox="0 0 170 112" font-family="Arial, Helvetica, sans-serif">
+<rect x="0.5" y="0.5" width="169" height="111" fill="white" stroke="#999" stroke-width="0.3" stroke-dasharray="2 2"/>
+<path d="M85,92 L23.94,81.23 A62,62 0 0,1 29.27,64.82 Z" fill="#e8f1ff" stroke="none"/>
+<path d="M85,92 L29.27,64.82 A62,62 0 0,1 38.93,50.51 Z" fill="#ffffff" stroke="none"/>
+<path d="M85,92 L38.93,50.51 A62,62 0 0,1 52.15,39.42 Z" fill="#e8f1ff" stroke="none"/>
+<path d="M85,92 L52.15,39.42 A62,62 0 0,1 67.91,32.40 Z" fill="#ffffff" stroke="none"/>
+<path d="M85,92 L67.91,32.40 A62,62 0 0,1 85.00,30.00 Z" fill="#e8f1ff" stroke="none"/>
+<path d="M85,92 L85.00,30.00 A62,62 0 0,1 102.09,32.40 Z" fill="#ffffff" stroke="none"/>
+<path d="M85,92 L102.09,32.40 A62,62 0 0,1 117.85,39.42 Z" fill="#e8f1ff" stroke="none"/>
+<path d="M85,92 L117.85,39.42 A62,62 0 0,1 131.07,50.51 Z" fill="#ffffff" stroke="none"/>
+<path d="M85,92 L131.07,50.51 A62,62 0 0,1 140.73,64.82 Z" fill="#e8f1ff" stroke="none"/>
+<path d="M85,92 L140.73,64.82 A62,62 0 0,1 146.06,81.23 Z" fill="#ffffff" stroke="none"/>
+<path d="M23.94,81.23 A62,62 0 0,1 146.06,81.23" fill="none" stroke="#000" stroke-width="0.6"/>
+<line x1="35.76" y1="83.32" x2="23.94" y2="81.23" stroke="#000" stroke-width="0.8"/>
+<text x="16.06" y="82.44" font-size="8" font-weight="bold" text-anchor="middle">0</text>
+<line x1="31.74" y1="74.70" x2="26.03" y2="72.84" stroke="#000" stroke-width="0.4"/>
+<line x1="40.06" y1="70.08" x2="29.27" y2="64.82" stroke="#000" stroke-width="0.8"/>
+<text x="22.08" y="63.91" font-size="8" font-weight="bold" text-anchor="middle">1</text>
+<line x1="38.57" y1="60.69" x2="33.60" y2="57.33" stroke="#000" stroke-width="0.4"/>
+<line x1="47.84" y1="58.54" x2="38.93" y2="50.51" stroke="#000" stroke-width="0.8"/>
+<text x="32.98" y="47.76" font-size="8" font-weight="bold" text-anchor="middle">2</text>
+<line x1="49.00" y1="49.10" x2="45.15" y2="44.51" stroke="#000" stroke-width="0.4"/>
+<line x1="58.50" y1="49.60" x2="52.15" y2="39.42" stroke="#000" stroke-width="0.8"/>
+<text x="47.91" y="35.24" font-size="8" font-weight="bold" text-anchor="middle">3</text>
+<line x1="62.22" y1="40.84" x2="59.78" y2="35.36" stroke="#000" stroke-width="0.4"/>
+<line x1="71.22" y1="43.94" x2="67.91" y2="32.40" stroke="#000" stroke-width="0.8"/>
+<text x="65.71" y="27.31" font-size="8" font-weight="bold" text-anchor="middle">4</text>
+<line x1="77.21" y1="36.54" x2="76.37" y2="30.60" stroke="#000" stroke-width="0.4"/>
+<line x1="85.00" y1="42.00" x2="85.00" y2="30.00" stroke="#000" stroke-width="0.8"/>
+<text x="85.00" y="24.60" font-size="8" font-weight="bold" text-anchor="middle">5</text>
+<line x1="92.79" y1="36.54" x2="93.63" y2="30.60" stroke="#000" stroke-width="0.4"/>
+<line x1="98.78" y1="43.94" x2="102.09" y2="32.40" stroke="#000" stroke-width="0.8"/>
+<text x="104.29" y="27.31" font-size="8" font-weight="bold" text-anchor="middle">6</text>
+<line x1="107.78" y1="40.84" x2="110.22" y2="35.36" stroke="#000" stroke-width="0.4"/>
+<line x1="111.50" y1="49.60" x2="117.85" y2="39.42" stroke="#000" stroke-width="0.8"/>
+<text x="122.09" y="35.24" font-size="8" font-weight="bold" text-anchor="middle">7</text>
+<line x1="121.00" y1="49.10" x2="124.85" y2="44.51" stroke="#000" stroke-width="0.4"/>
+<line x1="122.16" y1="58.54" x2="131.07" y2="50.51" stroke="#000" stroke-width="0.8"/>
+<text x="137.02" y="47.76" font-size="8" font-weight="bold" text-anchor="middle">8</text>
+<line x1="131.43" y1="60.69" x2="136.40" y2="57.33" stroke="#000" stroke-width="0.4"/>
+<line x1="129.94" y1="70.08" x2="140.73" y2="64.82" stroke="#000" stroke-width="0.8"/>
+<text x="147.92" y="63.91" font-size="8" font-weight="bold" text-anchor="middle">9</text>
+<line x1="138.26" y1="74.70" x2="143.97" y2="72.84" stroke="#000" stroke-width="0.4"/>
+<line x1="134.24" y1="83.32" x2="146.06" y2="81.23" stroke="#000" stroke-width="0.8"/>
+<text x="153.94" y="82.44" font-size="8" font-weight="bold" text-anchor="middle">10</text>
+<circle cx="85" cy="92" r="3" fill="none" stroke="#000" stroke-width="0.5"/>
+<line x1="80" y1="92" x2="90" y2="92" stroke="#000" stroke-width="0.3"/>
+<line x1="85" y1="87" x2="85" y2="97" stroke="#000" stroke-width="0.3"/>
+<text x="85" y="80" font-size="6" font-weight="bold" text-anchor="middle">STOP THE NEEDLE</text>
+<text x="85" y="86" font-size="3" text-anchor="middle">PAUL ARCADE 2.0</text>
+<text x="85" y="108" font-size="3" text-anchor="middle" fill="#555">Print at 100% (actual size). Poke the servo shaft through the cross. Needle straight up = 5.</text>
+</svg>
