@@ -322,14 +322,14 @@ function drawPart(B, it) {
       s += `<text x="${x1 + w / 2}" y="${y1 + 12.6 * P}" text-anchor="middle" font-size="${P * .8}" font-weight="700" fill="#c8e6c9">the screen faces the player</text>`;
       break;
     }
-    case 'potpod':
-      // the round 10K trimmer from the kit
-      for (const r of [2, 3, 4]) s += `<line x1="${B.x(r)}" x2="${B.x(r)}" y1="${B.top - P * .6}" y2="${B.y.a}" stroke="#9e9e9e" stroke-width="2.5"/>`;
-      s += `<circle cx="${B.x(3)}" cy="${B.top - P * 1.5}" r="${P * 1.55}" fill="#1d1d1d"/><circle cx="${B.x(3)}" cy="${B.top - P * 1.5}" r="${P * .95}" fill="#e9ecee"/>`;
-      s += `<line x1="${B.x(3) - P * .6}" x2="${B.x(3) + P * .6}" y1="${B.top - P * 1.5}" y2="${B.top - P * 1.5}" stroke="#555" stroke-width="3"/><line x1="${B.x(3)}" x2="${B.x(3)}" y1="${B.top - P * 2.1}" y2="${B.top - P * .9}" stroke="#555" stroke-width="3"/>`;
-      s += `<text x="${B.x(3) - P * 1.9}" y="${B.top - P * 1.2}" text-anchor="end" font-size="${P * .75}" font-weight="800" fill="#333">10K pot</text>`;
-      s += gold(B, '2a') + gold(B, '3a') + gold(B, '4a');
+    case 'potpod': {
+      // the round 10K trimmer, across the middle gap: two legs in 2e and 4e, the middle leg in 3g
+      const cx = B.x(3), cy = (B.y.e + B.y.g) / 2;
+      s += `<circle cx="${cx}" cy="${cy}" r="${P * 1.75}" fill="#1d1d1d" opacity=".92"/><circle cx="${cx}" cy="${cy}" r="${P * .95}" fill="#e9ecee"/>`;
+      s += `<line x1="${cx - P * .6}" x2="${cx + P * .6}" y1="${cy}" y2="${cy}" stroke="#555" stroke-width="3"/><line x1="${cx}" x2="${cx}" y1="${cy - P * .6}" y2="${cy + P * .6}" stroke="#555" stroke-width="3"/>`;
+      s += gold(B, '2e') + gold(B, '4e') + gold(B, '3g');
       break;
+    }
     case 'none':
       break;
     case 'chip': {
@@ -411,14 +411,16 @@ const STEPS = [
     tips: ['Each rail is one long strip. Red line = +, blue line = −.',
            'If a red or blue line has a break halfway along, that rail is split in two. Bridge the break with a short wire of the same kind (red for +, black for −).']},
 
-  {id: 'pod', title: 'LCD on the red board', board: 'pod', mod: 'rails', need: 'The LCD on the red mini board, a 2k and a 220 Ω resistor, 3 short wires and 8 long ones.',
+  {id: 'pod', title: 'LCD on the red board', board: 'pod', mod: 'rails', need: 'The LCD on the red mini board, the round 10K pot, a 220 Ω resistor, 4 short wires and 8 long ones.',
     items: [
       {t: 'part', kind: 'lcdpod', text: 'LCD: all 16 pins in the outer column, <b>1j to 16j</b>, pin 1 (VSS) at row 1', sub: 'Just like your photo. Mini boards have no numbers: row 1 is the end where VSS is. The drawing numbers the rows along the middle gap.'},
-      {t: 'res', a: '3f', b: '1f', v: '2k', lab: '', text: '<b>2k</b> resistor from <b>3f</b> to <b>1f</b> (sets the contrast)', sub: 'It joins V0 to the GND row. This replaces the potentiometer: its legs make a triangle, so it won\'t fit here.'},
+      {t: 'part', kind: 'potpod', text: 'Pot (the round 10K one) across the middle gap: its two side-by-side legs in <b>2e</b> and <b>4e</b>, its single leg in <b>3g</b>', sub: 'The single leg is the middle connection. It goes straight into the V0 row, so it needs no wire. The legs are soft tabs: bend them a little if they don\'t quite line up.'},
+      W('2a', '2h', 'red', '<b>2a</b> → <b>2h</b> (pot to the 5V row)', 'It hops over the pot.'),
+      W('4a', '1h', 'black', '<b>4a</b> → <b>1h</b> (pot to the GND row)'),
       W('5g', '1g', 'black', '<b>5g</b> → <b>1g</b> (RW to GND)'),
-      W('16g', '1h', 'black', '<b>16g</b> → <b>1h</b> (K to GND)'),
+      W('16g', '5h', 'black', '<b>16g</b> → <b>5h</b> (K to GND)', 'Row 5 is already ground, through the RW wire.'),
       {t: 'res', a: '15f', b: '15e', v: '220', lab: '', text: '<b>220 Ω</b> resistor from <b>15f</b> to <b>15e</b>', sub: 'Across the middle gap. It powers the backlight.'},
-      W('15c', '2g', 'red', '<b>15c</b> → <b>2g</b> (backlight to the 5V row)', 'It hops over the middle gap.'),
+      W('15c', '2c', 'red', '<b>15c</b> → <b>2c</b> (backlight to 5V)', 'Row 2 on this side is 5V too, through the pot\'s leg and the red wire from 2a.'),
       L('M:+', '2i', 'red', 'console <b>top + rail</b> → <b>2i</b>'),
       L('M:-', '1i', 'black', 'console <b>top − rail</b> → <b>1i</b>'),
       L('R:D7', '4i', 'orange', 'Arduino <b>D7</b> → <b>4i</b> (RS)'),
@@ -432,7 +434,7 @@ const STEPS = [
            'Rows 7 to 10 (LCD pins 7 to 10) stay empty.',
            'The six data wires go orange, yellow, green, blue, purple, grey, like a rainbow. Easy to check.',
            'Tape the 8 long wires into one bundle. The screen can go anywhere they reach, about 20 cm.',
-           'Text faint or invisible later on? Swap the 2k for a 1k. Solid blocks instead of letters? Swap it for a 5.1k.']},
+           'Blank screen or solid blocks later on: turn the pot\'s white centre with a small screwdriver until the text is sharp.']},
 
   {id: 'leds', title: 'LED bar and its chip', board: 'con', need: '74HC595 chip, 8 green LEDs (7 is fine), 8 × 330 Ω resistors, 15 jumper wires.',
     items: [
@@ -654,7 +656,7 @@ const ON = [
   ['Print needle-dial.svg at 100% and poke the servo shaft through the cross.', 'Tape a strip of card or a straw to the arm as the needle.'],
 ];
 const FIXES = [
-  ['LCD lit but blank, or solid blocks', 'Swap the contrast resistor in 3f and 1f: faint or blank, use 1k; solid blocks, use 5.1k.'],
+  ['LCD lit but blank, or solid blocks', 'Turn the pot\'s white centre with a small screwdriver.'],
   ['LCD shows gibberish', 'Check the rainbow on the red board: orange D7 in 4i, yellow D6 in 6i, then green, blue, purple, grey from D5 to D2 in 11i to 14i.'],
   ['8x8 picture sideways or upside down', 'Change <code>MATRIX_ROTATION</code> (0 to 3) in Config.h.'],
   ['8x8 picture mirrored', 'Set <code>MATRIX_MIRROR</code> to true.'],

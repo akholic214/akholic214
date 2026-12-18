@@ -51,7 +51,7 @@ Mini boards have no numbers. **Row 1 is the end where LCD pin 1 (VSS) sits**, an
 
 **Parts**
 - LCD: all 16 pins in **1j to 16j**, pin 1 (VSS) in 1j. The screen faces the player.
-- **2k resistor from 3f to 1f**: it sets the contrast. (It replaces the potentiometer, whose legs make a triangle and won't fit here.)
+- Pot (the round 10K one) **across the middle gap**: its two side-by-side legs in **2e** and **4e**, its single leg in **3g**. The single leg is the middle connection and goes straight into the V0 row. The legs are soft tabs, so bend them a little if they don't quite line up.
 - 220 Ω resistor from **15f to 15e**, across the middle gap.
 
 Rows 1 and 2 become the GND row and the 5V row, because the LCD's own VSS and VDD pins are in them.
@@ -60,9 +60,11 @@ Rows 1 and 2 become the GND row and the 5V row, because the LCD's own VSS and VD
 
 | Colour | From | To |
 |---|---|---|
+| red | 2a | 2h (pot to the 5V row, over the pot) |
+| black | 4a | 1h (pot to the GND row) |
 | black | 5g | 1g (RW to GND) |
-| black | 16g | 1h (K to GND) |
-| red | 15c | 2g (backlight to the 5V row, over the gap) |
+| black | 16g | 5h (K to GND, through RW's row) |
+| red | 15c | 2c (backlight to 5V: row 2 on that side is 5V through the pot's leg) |
 
 **Long wires** (tape them into one bundle; the screen can go anywhere they reach, about 20 cm)
 
@@ -77,7 +79,7 @@ Rows 1 and 2 become the GND row and the 5V row, because the LCD's own VSS and VD
 | purple | Arduino D3 | 13i |
 | grey | Arduino D2 | 14i |
 
-Rows 7 to 10 (LCD pins 7 to 10) stay empty. Text faint or invisible: swap the 2k for a 1k. Solid blocks instead of letters: swap it for a 5.1k.
+Rows 7 to 10 (LCD pins 7 to 10) stay empty. Blank screen or solid blocks: turn the pot's white centre with a small screwdriver.
 
 ## 4. LED bar and its chip (console)
 
@@ -232,7 +234,7 @@ Tape the 5 wires together and tape them down at the console end. A3, A4 and A5 s
 
 | Problem | Fix |
 |---|---|
-| LCD lit but blank, or solid blocks | Swap the contrast resistor in 3f and 1f: faint or blank, use 1k; solid blocks, use 5.1k |
+| LCD lit but blank, or solid blocks | Turn the pot's white centre with a small screwdriver |
 | LCD shows gibberish | Check the rainbow on the red board: orange D7 in 4i, yellow D6 in 6i, then green, blue, purple, grey from D5 to D2 in 11i to 14i |
 | 8x8 sideways or upside down | Change `MATRIX_ROTATION` (0 to 3) in `Config.h` |
 | 8x8 mirrored | Set `MATRIX_MIRROR` to true |
