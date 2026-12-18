@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Paul Arcade wiring</title>
-<meta name="claude:search" content="A step-by-step visual wiring guide for a home-made Arduino UNO R4 WiFi arcade with an LCD, 8x8 LED matrix, 74HC595 LED bar, buzzer, servo, rotary encoder and a wired joystick controller. Each step has a colour-coded diagram from the board's pins to the part and a checklist to tick off each wire as you plug it in. Like a kit instruction manual or a Fritzing breadboard guide.">
+<meta name="claude:search" content="A hole-by-hole breadboard wiring guide for a home-made Arduino UNO R4 WiFi arcade: which breadboard to use for what, where each part plugs in (like 57f or 38a), and which colour wire goes where. Each step shows a top-down drawing of the real breadboard with the new parts highlighted and a checklist to tick off. Like a kit instruction manual or a Fritzing breadboard view.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
@@ -20,7 +20,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,syste
 h1{font-weight:800;font-size:clamp(34px,5vw,52px);line-height:1.05;margin:0 0 12px}
 h2{font-weight:800;font-size:clamp(26px,3.2vw,36px);line-height:1.08;margin:0}
 h3{font-size:18px;margin:0 0 8px}
-p{margin:0 0 12px;max-width:68ch}
+p{margin:0 0 12px;max-width:72ch}
 .top p{font-size:18px;opacity:.95}
 .prog{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:18px}
 .bar{flex:1 1 220px;max-width:420px;height:12px;background:rgba(255,255,255,.25);border-radius:6px;overflow:hidden}
@@ -29,64 +29,67 @@ p{margin:0 0 12px;max-width:68ch}
 button{font:600 15px Archivo,system-ui,sans-serif;min-height:44px;padding:0 16px;border-radius:22px;border:2px solid currentColor;background:transparent;color:inherit;cursor:pointer}
 button:focus-visible,input:focus-visible+label,a:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
 nav.links{background:var(--bg);border-bottom:1px solid var(--line);padding:8px max(5vw,16px)}
-nav.links .row{display:flex;gap:6px;overflow-x:auto;max-width:1240px;margin:0 auto;align-items:center}
-nav.links a{flex:none;color:var(--ink);text-decoration:none;font-weight:600;font-size:15px;padding:10px 12px;border-radius:20px;min-height:44px;display:inline-flex;align-items:center;gap:6px}
+nav.links .row{display:flex;gap:4px;overflow-x:auto;max-width:1240px;margin:0 auto;align-items:center}
+nav.links a{flex:none;color:var(--ink);text-decoration:none;font-weight:600;font-size:15px;padding:10px 11px;border-radius:20px;min-height:44px;display:inline-flex;align-items:center;gap:6px}
 nav.links a:hover{background:var(--card)}
 nav.links a small{font-size:13px;color:var(--mute);font-weight:600}
 nav.links a.full small{color:var(--teal)}
 @media(min-width:900px){nav.links{position:sticky;top:0;z-index:5}}
-.big{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:center}
-@media(max-width:860px){.big{grid-template-columns:minmax(0,1fr)}}
-.facts{list-style:none;padding:0;margin:0;display:grid;gap:12px}
-.facts li{display:flex;gap:12px;align-items:flex-start}
-.facts b{display:inline-grid;place-items:center;flex:none;width:30px;height:30px;border-radius:50%;background:var(--teal);color:#fff;font-size:15px}
 figure{margin:0}
 .sheet{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden}
 .sheet .scroll{overflow-x:auto}
-.sheet svg{display:block;width:100%;height:auto;min-width:640px;font-family:Archivo,system-ui,sans-serif}
+.sheet svg{display:block;width:100%;height:auto;min-width:860px;font-family:Archivo,system-ui,sans-serif}
 .sheet.small svg{min-width:0}
 figcaption{padding:10px 14px;font-size:14px;color:#4a5355;background:#f6f8f8;border-top:1px solid #e3e8e8}
-.mapband{background:var(--card)}
+.scroll{overflow-x:auto}
 .sec{border-top:1px solid var(--line)}
+.alt{background:var(--card)}
 .sh{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:10px}
 .badge{flex:none;display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:var(--teal);color:#fff;font-weight:800;font-size:26px}
 .cnt{margin-left:auto;font-weight:600;color:var(--mute);font-size:15px}
 .cnt.full{color:var(--teal)}
 .need{color:var(--mute)}
 .need b{color:var(--ink)}
-.step{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:clamp(18px,3vw,36px);align-items:start;margin-top:14px}
-@media(max-width:980px){.step{grid-template-columns:minmax(0,1fr)}}
-ol.list{list-style:none;padding:0;margin:0 0 18px;display:grid;gap:6px}
+.cols{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(18px,3vw,36px);align-items:start;margin-top:18px}
+@media(max-width:980px){.cols{grid-template-columns:minmax(0,1fr)}}
+ol.list{list-style:none;padding:0;margin:0;display:grid;gap:6px;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr))}
 ol.list li{border-radius:10px;background:var(--card);border:2px solid transparent;transition:border-color .15s}
+.alt ol.list li{background:var(--bg)}
 ol.list li.on{border-color:var(--hot)}
 ol.list input{position:absolute;opacity:0;width:1px;height:1px}
-ol.list label{display:flex;gap:12px;align-items:center;padding:10px 12px;min-height:52px;cursor:pointer}
+ol.list label{display:flex;gap:12px;align-items:center;padding:10px 12px;min-height:52px;cursor:pointer;height:100%}
 ol.list label .box{flex:none;width:26px;height:26px;border-radius:7px;border:2px solid var(--mute);display:grid;place-items:center;color:#fff;font-weight:800;font-size:16px}
 ol.list input:checked+label .box{background:var(--teal);border-color:var(--teal)}
 ol.list input:checked+label .box::after{content:"✓"}
 ol.list input:checked+label .txt{opacity:.55}
-ol.list .chip{flex:none;width:14px;height:34px;border-radius:7px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.15)}
+ol.list .chip{flex:none;width:12px;height:34px;border-radius:6px;box-shadow:inset 0 0 0 1.5px rgba(0,0,0,.35)}
+ol.list .chip.part{width:16px;height:16px;border-radius:4px;background:#5d6b6e;box-shadow:none}
 ol.list .txt{line-height:1.35}
 ol.list .txt small{display:block;color:var(--mute);font-size:14px}
+ol.list .cn{font-weight:800}
 .tips{margin:0;padding-left:20px;display:grid;gap:8px}
 .tips li::marker{color:var(--teal)}
-.inset{margin-top:18px}
-.wire path{fill:none;stroke-linecap:round;stroke-linejoin:round}
-.wire .h{stroke:#fff;stroke-width:10}
-.wire .c{stroke-width:4.5;transition:stroke-width .15s}
-.wire{transition:opacity .2s;cursor:pointer}
-.wire.done{opacity:.35}
-.wire.prev{opacity:.3}
-.wire.prev .c{stroke-dasharray:7 7}
-svg.focus .wire{opacity:.12}
-svg.focus .wire.on{opacity:1}
-svg.focus .wire.on .c{stroke-width:7}
-svg.focus .wire.on .h{stroke-width:13}
+.how{display:flex;flex-wrap:wrap;gap:8px 18px;margin:14px 0 0;padding:0;list-style:none;color:var(--mute);font-size:14px}
+.how b{color:var(--ink)}
+.it{transition:opacity .2s;cursor:pointer}
+.it path.w{fill:none;stroke-linecap:round;stroke-width:3.6}
+.it path.h{fill:none;stroke-width:7;stroke-linecap:round}
+.it.old{opacity:.22;cursor:default}
+.it.done{opacity:.45}
+svg.focus .it:not(.old){opacity:.14}
+svg.focus .it.on{opacity:1}
+svg.focus .it.on path.w{stroke-width:5.5}
+svg.focus .it.on .ring{display:inline}
+.ring{display:none}
+.rib{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:12px;margin-top:16px}
+.rib div{background:rgba(255,255,255,.12);border-radius:12px;padding:12px 14px}
+.rib b{display:block;margin-bottom:6px}
+.rib span{display:inline-flex;align-items:center;gap:6px;margin:2px 12px 2px 0;font-size:15px}
+.rib i{width:12px;height:22px;border-radius:5px;box-shadow:inset 0 0 0 1.5px rgba(0,0,0,.35)}
 table{border-collapse:collapse;width:100%}
 th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
 th{font-size:14px;color:var(--mute)}
 td:first-child{font-weight:600;width:42%}
-.scroll{overflow-x:auto}
 code{font-size:.92em;background:var(--card);padding:1px 6px;border-radius:5px;overflow-wrap:anywhere}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -95,11 +98,12 @@ code{font-size:.92em;background:var(--card);padding:1px 6px;border-radius:5px;ov
 
 <header class="band top">
   <div class="wrap">
-    <h1>Wire the Paul Arcade</h1>
-    <p>One part at a time, in 9 steps. Each step has a drawing from the R4's pins to the part and a list of its wires. Tap a wire in the list to light it up in the drawing, and tick it once it's plugged in.</p>
+    <h1>Wire the Paul Arcade, hole by hole</h1>
+    <p>Every part and wire has an exact hole, like <b>57f</b>: row 57, column f. The numbers and letters are printed on your breadboard. Each wire also has a colour. For plain jumper wires that's a suggestion, but keep red for + and black for −. The two ribbons have fixed colours, shown below, and the steps use them.</p>
+    <div class="rib" id="ribbons"></div>
     <div class="prog">
       <div class="bar"><i id="pbar"></i></div>
-      <b id="ptext">0 of 0 wires</b>
+      <b id="ptext">0 of 0 done</b>
       <button id="reset" type="button">Start again</button>
     </div>
   </div>
@@ -107,49 +111,41 @@ code{font-size:.92em;background:var(--card);padding:1px 6px;border-radius:5px;ov
 
 <nav class="links" aria-label="Steps"><div class="row" id="links"></div></nav>
 
-<section class="band" id="overview">
-  <div class="wrap big">
-    <figure class="sheet small">
-      <svg id="ovsvg" viewBox="0 0 820 300" role="img" aria-label="The console holds the R4 and all the screens and parts. The controller holds the joystick and three buttons. Five long wires join them."></svg>
-      <figcaption>Two boards joined by one 5-wire cable.</figcaption>
-    </figure>
-    <div>
-      <h2 style="margin-bottom:14px">The big picture</h2>
-      <ul class="facts">
-        <li><b>1</b><span><strong>The console</strong> is the R4 plus your big breadboard: LCD, 8x8 matrix, LED bar, buzzer, servo and knob.</span></li>
-        <li><b>2</b><span><strong>The controller</strong> is a mini breadboard with the joystick and three buttons: A, B and START.</span></li>
-        <li><b>3</b><span><strong>Five long wires</strong> join them. All the buttons share one wire, so it stays at five.</span></li>
-      </ul>
-      <h3 style="margin-top:22px">Before you start</h3>
-      <ul class="tips">
-        <li>Unplug the USB cable while you wire.</li>
-        <li>Wire colours don't have to match the drawings. Red for 5V and black for GND is a good habit, though.</li>
-        <li>The board prints the pins as 13, 12, ~11 and so on. The ~ doesn't matter: D11 just means pin 11.</li>
-        <li>Hold the R4 with the USB socket on the <strong>left</strong>, the same way as the drawings.</li>
-      </ul>
-    </div>
-  </div>
-</section>
-
-<section class="band mapband" id="pinmap">
+<section class="band" id="s-boards">
   <div class="wrap">
-    <h2 style="margin-bottom:6px">Every pin at a glance</h2>
-    <p>Come back here if you lose track. Grey pins stay empty.</p>
-    <figure class="sheet">
-      <div class="scroll"><svg id="mapsvg" viewBox="0 0 900 780" role="img" aria-label="The R4 WiFi seen from above with the USB socket on the left. Each used pin is labelled with what it connects to."></svg></div>
-      <figcaption>Arduino UNO R4 WiFi from above, USB on the left.</figcaption>
-    </figure>
+    <div class="sh"><span class="badge">1</span><h2>Which board is which</h2><span class="cnt" id="cnt-boards"></span></div>
+    <p class="need">Two breadboards do all the work. Everything else stays spare.</p>
+    <div class="cols">
+      <figure class="sheet small"><svg id="desk" viewBox="0 0 900 470" role="img" aria-label="The Arduino stays on the yellow holder. The long breadboard to its right is the console. The short breadboard unclipped from the long one's right end is the controller. The tall breadboard and the three mini breadboards are spare."></svg>
+        <figcaption>Laid out like your desk photo. Keep the long board's row 60 at the left, next to the Arduino.</figcaption></figure>
+      <div>
+        <ol class="list" id="list-boards" style="grid-template-columns:minmax(0,1fr)"></ol>
+        <h3 style="margin-top:20px">How to read a hole name</h3>
+        <figure class="sheet small"><svg viewBox="0 0 420 210" role="img" aria-label="Hole 57f is where row 57 meets column f. The five holes a to e in a row are joined, and so are f to j, but not across the middle gap.">
+          <rect x="10" y="10" width="400" height="190" rx="10" fill="#f4f3ee" stroke="#d6d4cb"/>
+          <rect x="10" y="98" width="400" height="16" fill="#e6e4dc"/>
+          <g font-size="13" fill="#777" font-weight="700" text-anchor="middle"><text x="110" y="30">58</text><text x="170" y="30">57</text><text x="230" y="30">56</text><text x="290" y="30">55</text></g>
+          <g font-size="13" fill="#777" font-weight="700"><text x="30" y="49">a</text><text x="30" y="67">b</text><text x="30" y="85">c</text><text x="30" y="129">f</text><text x="30" y="147">g</text><text x="30" y="165">h</text></g>
+          <g id="holedots"></g>
+          <rect x="161" y="38" width="18" height="50" rx="6" fill="none" stroke="#2f5bd3" stroke-width="2.5"/>
+          <rect x="161" y="120" width="18" height="50" rx="6" fill="none" stroke="#2f5bd3" stroke-width="2.5"/>
+          <circle cx="170" cy="126" r="11" fill="none" stroke="#ff4f00" stroke-width="3"/>
+          <text x="190" y="130" font-size="15" font-weight="800" fill="#ff4f00">57f</text>
+          <text x="210" y="194" font-size="13" fill="#2f5bd3" font-weight="700" text-anchor="middle">blue boxes: joined holes. a to e and f to j stay separate.</text>
+        </svg></figure>
+      </div>
+    </div>
   </div>
 </section>
 
 <main id="steps"></main>
 
-<section class="band sec" id="s-on">
+<section class="band sec alt" id="s-on">
   <div class="wrap">
     <div class="sh"><span class="badge">✓</span><h2>Switch on and test</h2></div>
     <p class="need">Upload the code first (see the README), then:</p>
-    <div class="step">
-      <ol class="list" id="onlist"></ol>
+    <div class="cols">
+      <ol class="list" id="onlist" style="grid-template-columns:minmax(0,1fr)"></ol>
       <div>
         <h3>If something's wrong</h3>
         <div class="scroll"><table>
@@ -163,509 +159,426 @@ code{font-size:.92em;background:var(--card);padding:1px 6px;border-radius:5px;ov
 
 <script>
 {
-// ------------------------------------------------------------------ colours
-const K = {red:'#e53935', blk:'#24292b', cyan:'#0097a7', amb:'#e0a400', pur:'#8e24aa', teal:'#00897b', org:'#fb8c00', grn:'#43a047', pink:'#d81b60', ind:'#5e35b1', brn:'#795548', lime:'#689f38', blue:'#1e88e5', grey:'#607d8b', railG:'#2f5bd3'};
-const X0 = 60, SP = 38, sx = i => X0 + i * SP;
-
-// ------------------------------------------------------------------ R4 headers
-const HEAD = {
-  digital: {title: 'R4 WiFi, top edge (USB on the left)', slots: ['SCL','SDA','AREF','GND','D13','D12','D11','D10','D9','D8',null,'D7','D6','D5','D4','D3','D2','D1','D0']},
-  power:   {title: 'R4 WiFi, bottom edge', slots: ['','IOREF','RESET','3.3V','5V','GND','GND','VIN',null,'A0','A1','A2','A3','A4','A5']},
-  cable:   {title: 'The 5 long wires, controller end', cable: true, slots: [null,null,null,null,'X','Y',null,'5V','GND','BTN']}
-};
-const hdrName = (n, h) => h.cable ? `long wire ${n}` : (h === HEAD.power && (n === '5V' || n === 'GND') ? `R4 ${n} pin` : n);
-
-// ------------------------------------------------------------------ rails
-const R = (k, y, name, lab, col) => ({k, y, name, lab, col});
-const R5 = R('5V', 130, '5V rail', '5V +', K.red), RG = R('GND', 160, 'GND rail', 'GND −', K.railG);
-const RD = R('DATA', 192, 'DATA row', 'DATA', K.cyan), RC = R('CLOCK', 222, 'CLOCK row', 'CLOCK', K.amb);
-
-// ------------------------------------------------------------------ resistors
+// ===================================================================== wire colours
+const COL = {red: '#e53935', black: '#212121', orange: '#fb8c00', yellow: '#f2c200', green: '#43a047', blue: '#1e88e5', purple: '#8e24aa', grey: '#9e9e9e', white: '#ffffff', brown: '#795548'};
+const RAIL_BLUE = '#2f5bd3';
 const BANDS = {'220': ['#d32f2f','#d32f2f','#111','#111','#7b4a1e'], '330': ['#f57c00','#f57c00','#111','#111','#7b4a1e'],
   '2k': ['#d32f2f','#111','#111','#7b4a1e','#7b4a1e'], '5.1k': ['#388e3c','#7b4a1e','#111','#7b4a1e','#7b4a1e'], '10k': ['#7b4a1e','#111','#111','#d32f2f','#7b4a1e']};
-const OHM = {'220': '220 Ω', '330': '330 Ω', '2k': '2k', '5.1k': '5.1k', '10k': '10k'};
-function resistor(x, y, v, side, text) {
-  let s = `<rect x="${x-7}" y="${y-21}" width="14" height="42" rx="6" fill="#8fb9e0" stroke="#5b83ab"/>`;
-  [-14, -8, -2, 4, 13].forEach((o, i) => s += `<rect x="${x-7}" y="${y+o-1.5}" width="14" height="3.5" fill="${BANDS[v][i]}"/>`);
-  const lab = text || OHM[v];
-  s += side < 0 ? `<text x="${x-12}" y="${y+4}" font-size="13" font-weight="800" fill="#333" text-anchor="end">${lab}</text>`
-                : `<text x="${x+12}" y="${y+4}" font-size="13" font-weight="800" fill="#333">${lab}</text>`;
-  return s;
-}
+const cap = s => s[0].toUpperCase() + s.slice(1);
 
-// ------------------------------------------------------------------ parts
-const HGT = {lcd: 150, pot: 60, matrix: 236, chip: 76, led: 50, buzzer: 80, servo: 24, encoder: 120, joystick: 160, button: 62, ctrl: 110};
-const PAD = {lcd: 22, pot: 18, matrix: 30, chip: 24, led: 0, buzzer: 30, servo: 14, encoder: 26, joystick: 26, button: 16, ctrl: 40};
-const SMILE = [0x3C,0x42,0xA5,0x81,0xA5,0x99,0x42,0x3C];
-
-function drawPart(p, xs, H) {
-  const y = p.y, pad = PAD[p.kind];
-  let bx = xs[0] - pad, bw = xs[xs.length-1] - xs[0] + 2 * pad;
-  const cx = bx + bw / 2;
-  let s = '';
-  const labels = (list, yy, fill, size) => list.map(([id, lab], i) =>
-    `<text x="${xs[i]}" y="${yy}" text-anchor="middle" font-size="${size}" font-weight="700" fill="${fill}" opacity="${(p.dim||[]).includes(id)?.4:1}">${lab}</text>`).join('');
-  switch (p.kind) {
-    case 'lcd':
-      s += `<rect x="${bx}" y="${y}" width="${bw}" height="${H}" rx="6" fill="#2e7d32"/>`;
-      s += `<rect x="${bx+40}" y="${y+48}" width="${bw-80}" height="88" rx="4" fill="#102a8a"/><rect x="${bx+48}" y="${y+56}" width="${bw-96}" height="72" rx="2" fill="#2f6cf0"/>`;
-      s += `<text x="${cx}" y="${y+88}" fill="#e3edff" font-family="ui-monospace,Menlo,monospace" font-size="21" text-anchor="middle">PAUL ARCADE 2.0</text>`;
-      s += `<text x="${cx}" y="${y+116}" fill="#e3edff" font-family="ui-monospace,Menlo,monospace" font-size="21" text-anchor="middle">MEGA  EDITION</text>`;
-      s += p.top.map(([id], i) => `<text x="${xs[i]}" y="${y+16}" text-anchor="middle" font-size="11" fill="#c8e6c9" opacity="${(p.dim||[]).includes(id)?.4:1}">${id}</text>`).join('');
-      s += labels(p.top, y + 32, '#fff', 11.5);
-      break;
-    case 'pot':
-      s += `<rect x="${bx}" y="${y}" width="${bw}" height="${H}" rx="8" fill="#1f5fbf"/><circle cx="${cx}" cy="${y+32}" r="19" fill="#eef1f4" stroke="#b8c2cc" stroke-width="2"/><line x1="${cx}" y1="${y+18}" x2="${cx}" y2="${y+46}" stroke="#9aa5b1" stroke-width="4"/>`;
-      s += `<text x="${cx}" y="${y+H+20}" text-anchor="middle" font-size="13" font-weight="700" fill="#333">10k pot</text>`;
-      break;
-    case 'matrix': {
-      const w = Math.max(bw, 230); bx -= (w - bw) / 2; bw = w;
-      const pitch = (bw - 44) / 8;
-      s += `<rect x="${bx}" y="${y}" width="${bw}" height="${H}" rx="6" fill="#161616"/>`;
-      for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) {
-        const on = SMILE[r] & (0x80 >> c);
-        s += `<circle cx="${bx+22+pitch*(c+.5)}" cy="${y+36+pitch*(r+.5)}" r="${pitch*.36}" fill="${on?'#ff4a3d':'#4a1414'}"/>`;
-      }
-      s += labels(p.top, y + 22, '#fff', 12.5);
-      break;
-    }
-    case 'chip':
-      s += `<rect x="${bx}" y="${y}" width="${bw}" height="${H}" rx="4" fill="#1b1b1b"/><circle cx="${bx}" cy="${y+H/2}" r="10" fill="#fff"/>`;
-      s += `<text x="${cx}" y="${y+H/2+6}" text-anchor="middle" font-size="16" font-weight="800" fill="#d6d6d6">74HC595</text>`;
-      s += `<text x="${bx+16}" y="${y+H/2+5}" font-size="11" fill="#9e9e9e">notch</text>`;
-      s += p.top.map(([id], i) => `<text x="${xs[i]}" y="${y+13}" text-anchor="middle" font-size="10" fill="#9e9e9e">${id}</text>`).join('');
-      s += labels(p.top, y + 26, '#fff', 11);
-      s += labels(p.bot, y + H - 18, '#fff', 11);
-      s += p.bot.map(([id], i) => `<text x="${xs[i]}" y="${y+H-5}" text-anchor="middle" font-size="10" fill="#9e9e9e">${id}</text>`).join('');
-      break;
-    case 'led': {
-      const x = xs[0];
-      s += `<line x1="${x}" y1="${y}" x2="${x}" y2="${y+12}" stroke="#a8a8a8" stroke-width="2"/><line x1="${x}" y1="${y+40}" x2="${x}" y2="${y+H}" stroke="#a8a8a8" stroke-width="2"/>`;
-      s += `<path d="M${x-12} ${y+38} V${y+24} a12 12 0 0 1 24 0 V${y+38} Z" fill="#9ccc65" stroke="#558b2f" stroke-width="1.5"/><rect x="${x-14}" y="${y+36}" width="28" height="5" rx="1" fill="#7cb342"/>`;
-      s += `<text x="${x}" y="${y+33}" text-anchor="middle" font-size="12" font-weight="800" fill="#1b5e20">${p.n}</text>`;
-      if (p.n === 8) s += `<text x="${x+20}" y="${y+33}" font-size="12" fill="#666">(optional)</text>`;
-      break;
-    }
-    case 'buzzer':
-      s += `<circle cx="${cx}" cy="${y+42}" r="38" fill="#151515"/><circle cx="${cx}" cy="${y+42}" r="8" fill="#2e2e2e"/>`;
-      s += `<text x="${xs[0]}" y="${y+22}" text-anchor="middle" font-size="16" font-weight="800" fill="#fff">+</text>`;
-      s += `<text x="${cx}" y="${y+H+28}" text-anchor="middle" font-size="13" font-weight="700" fill="#333">Passive buzzer</text>`;
-      break;
-    case 'servo': {
-      const cols = ['#fb8c00', '#e53935', '#6d4c41'];
-      s += `<rect x="${bx}" y="${y}" width="${bw}" height="${H}" rx="3" fill="#111"/>`;
-      xs.forEach((x, i) => s += `<path d="M${x} ${y+H} C${x} ${y+60} ${cx-14+i*14} ${y+60} ${cx-14+i*14} ${y+96}" fill="none" stroke="${cols[i]}" stroke-width="5"/>`);
-      s += `<rect x="${cx-110}" y="${y+110}" width="220" height="14" rx="3" fill="#1e63c9"/><rect x="${cx-90}" y="${y+96}" width="180" height="74" rx="6" fill="#2470d8"/>`;
-      s += `<circle cx="${cx+48}" cy="${y+133}" r="17" fill="#f5f5f5"/><rect x="${cx+40}" y="${y+100}" width="16" height="50" rx="8" fill="#ffffff" stroke="#ddd"/>`;
-      s += `<text x="${cx-40}" y="${y+139}" text-anchor="middle" font-size="16" font-weight="800" fill="#dce8ff">SG90</text>`;
-      break;
-    }
-    case 'encoder':
-      s += `<rect x="${bx}" y="${y}" width="${bw}" height="${H}" rx="6" fill="#151515"/><circle cx="${cx}" cy="${y+76}" r="33" fill="#9aa3a8"/><circle cx="${cx}" cy="${y+76}" r="21" fill="#c9d0d4"/><rect x="${cx-3}" y="${y+56}" width="6" height="22" rx="2" fill="#8a9296"/>`;
-      s += labels(p.top, y + 22, '#fff', 12.5);
-      break;
-    case 'joystick':
-      s += `<rect x="${bx}" y="${y}" width="${bw}" height="${H}" rx="6" fill="#151515"/><circle cx="${cx}" cy="${y+96}" r="50" fill="#2a2a2a" stroke="#000" stroke-width="3"/><circle cx="${cx}" cy="${y+96}" r="34" fill="#1d1d1d"/><circle cx="${cx}" cy="${y+96}" r="20" fill="none" stroke="#333" stroke-width="2"/>`;
-      s += labels(p.top, y + 22, '#fff', 12.5);
-      break;
-    case 'button':
-      s += `<rect x="${bx}" y="${y}" width="${bw}" height="${H}" rx="5" fill="#444"/><circle cx="${cx}" cy="${y+31}" r="20" fill="#121212"/>`;
-      [[bx+7,y+7],[bx+bw-7,y+7],[bx+7,y+H-7],[bx+bw-7,y+H-7]].forEach(([a,b]) => s += `<circle cx="${a}" cy="${b}" r="3" fill="#777"/>`);
-      s += `<text x="${cx}" y="${y+H+24}" text-anchor="middle" font-size="16" font-weight="800" fill="#222">${p.label}</text>`;
-      break;
-    case 'ctrl':
-      s += `<rect x="${bx}" y="${y}" width="${bw}" height="${H}" rx="8" fill="#fafafa" stroke="#c9c9c9" stroke-width="2"/>`;
-      for (let r = 0; r < 3; r++) for (let c = 0; c < 14; c++) s += `<rect x="${bx+14+c*((bw-28)/14)}" y="${y+40+r*14}" width="4" height="4" fill="#d7d7d7"/>`;
-      s += `<circle cx="${bx+bw-40}" cy="${y+64}" r="20" fill="#222"/>`;
-      s += labels(p.top, y + 24, '#333', 12.5);
-      s += `<text x="${bx+14}" y="${y+H-12}" font-size="15" font-weight="800" fill="#333">Controller</text>`;
-      break;
-  }
-  // header pins sticking out of the part
-  const pinRect = (x, yy, id) => `<rect x="${x-3}" y="${yy}" width="6" height="13" rx="1" fill="${(p.dim||[]).includes(id)?'#c8c8c8':'#c9a227'}"/>`;
-  if (p.kind !== 'led') {
-    (p.top || []).forEach(([id], i) => s += pinRect(xs[i], y - 12, id));
-    (p.bot || []).forEach(([id], i) => s += pinRect(xs[i], y + H - 1, id));
-  }
-  return s;
-}
-
-// ------------------------------------------------------------------ steps
-const lcdPins = [['1','VSS'],['2','VDD'],['3','V0'],['4','RS'],['5','RW'],['6','E'],['7','D0'],['8','D1'],['9','D2'],['10','D3'],['11','D4'],['12','D5'],['13','D6'],['14','D7'],['15','A'],['16','K']];
-const leds = Array.from({length: 8}, (_, i) => ({id: `led${i+1}`, kind: 'led', n: i + 1, xs: [i === 0 ? 200 : 240 + (i - 1) * 38], y: 440, top: [['a','long leg']], bot: [['k','short leg']], pname: (id) => `LED ${i+1} ${id === 'a' ? 'long leg (+)' : 'short leg'}`}));
-
-const STEPS = [
-  {id: 'power', title: 'Power rails', head: 'power', h: 420,
-    need: '4 jumper wires.',
-    rails: [R5, RG, R('5Vb', 340, '5V rail on the other side', '5V +', K.red), R('GNDb', 370, 'GND rail on the other side', 'GND −', K.railG)],
-    board: true, parts: [],
-    wires: [
-      {a: 'hdr:5V', b: 'rail:5V', c: K.red},
-      {a: 'hdr:GND', b: 'rail:GND', c: K.blk},
-      {a: 'rail:5V@770', b: 'rail:5Vb@770', c: K.red, text: ['5V rail', '5V rail on the other side'], note: 'so both sides of the breadboard get power'},
-      {a: 'rail:GND@740', b: 'rail:GNDb@740', c: K.blk, text: ['GND rail', 'GND rail on the other side']},
-    ],
-    tips: ['The long rails run the whole length of the breadboard. Red line = 5V, blue line = GND.',
-           'Every short row of 5 holes is joined inside, so two wires in the same row are connected.',
-           'Nothing connects across the gap in the middle.'],
-    caption: 'The R4 feeds the long rails. Every later step takes its 5V and GND from them.'},
-
-  {id: 'lcd', title: 'LCD screen', head: 'digital', h: 480,
-    need: 'LCD, 10k potentiometer, 220 Ω resistor, 14 wires.',
-    rails: [R5, RG],
-    parts: [
-      {id: 'pot', kind: 'pot', name: 'Potentiometer', x: 84, sp: 25, y: 300, top: [['1','left leg'],['2','middle leg'],['3','right leg']]},
-      {id: 'lcd', kind: 'lcd', name: 'LCD', x: 170, y: 300, top: lcdPins, dim: ['7','8','9','10'], pname: (id, lab) => `LCD pin ${id} (${lab})`},
-    ],
-    wires: [
-      {a: 'lcd.1', b: 'rail:GND', c: K.blk},
-      {a: 'lcd.2', b: 'rail:5V', c: K.red},
-      {a: 'lcd.3', b: 'pot.2', c: K.pink, note: 'this sets the contrast'},
-      {a: 'lcd.4', b: 'hdr:D7', c: K.pur},
-      {a: 'lcd.5', b: 'rail:GND', c: K.blk},
-      {a: 'lcd.6', b: 'hdr:D6', c: K.amb},
-      {a: 'lcd.11', b: 'hdr:D5', c: K.cyan},
-      {a: 'lcd.12', b: 'hdr:D4', c: K.grn},
-      {a: 'lcd.13', b: 'hdr:D3', c: K.org},
-      {a: 'lcd.14', b: 'hdr:D2', c: K.brn},
-      {a: 'lcd.15', b: 'rail:5V', c: K.red, via: '220', note: 'through the 220 Ω resistor (backlight)'},
-      {a: 'lcd.16', b: 'rail:GND', c: K.blk},
-      {a: 'pot.1', b: 'rail:5V', c: K.red},
-      {a: 'pot.3', b: 'rail:GND', c: K.blk},
-    ],
-    tips: ['Already working? Keep its power, contrast and backlight wires. Only move RS, E and D4 to D7 to the new pins.',
-           'Pins 7 to 10 stay empty.',
-           'Blank screen or a row of solid blocks later on: turn the potentiometer.'],
-    caption: 'The six data wires go to D7 down to D2 with no wires crossing.'},
-
-  {id: 'matrix', title: '8x8 matrix', head: 'digital', h: 570,
-    need: 'The 8x8 matrix module and 7 wires.',
-    rails: [R5, RG, RD, RC],
-    parts: [{id: 'mx', kind: 'matrix', name: 'Matrix', x: 300, y: 300, top: [['VCC','VCC'],['GND','GND'],['DIN','DIN'],['CS','CS'],['CLK','CLK']]}],
-    wires: [
-      {a: 'hdr:D11', b: 'rail:DATA', c: K.cyan, note: 'pick any empty row and call it DATA'},
-      {a: 'hdr:D13', b: 'rail:CLOCK', c: K.amb, note: 'another empty row: CLOCK'},
-      {a: 'mx.VCC', b: 'rail:5V', c: K.red},
-      {a: 'mx.GND', b: 'rail:GND', c: K.blk},
-      {a: 'mx.DIN', b: 'rail:DATA', c: K.cyan},
-      {a: 'mx.CS', b: 'hdr:D10', c: K.pur},
-      {a: 'mx.CLK', b: 'rail:CLOCK', c: K.amb},
-    ],
-    tips: ['Why the DATA and CLOCK rows? The matrix and the LED chip both need D11 and D13, and two wires won\'t fit in one R4 socket. So D11 goes to an empty breadboard row, and both parts plug into that row. Same for D13.',
-           'A stick-on label or a bit of tape saying DATA and CLOCK on those rows helps a lot.',
-           'Use the 5 pins on the side marked <b>DIN</b>. The other side (DOUT) is for chaining a second matrix.'],
-    caption: 'D11 and D13 feed two shared rows, DATA and CLOCK. The matrix plugs into them.'},
-
-  {id: 'leds', title: 'LED bar (74HC595 chip)', head: 'digital', h: 640,
-    need: '74HC595 chip, 8 green LEDs (7 is fine), 8 × 330 Ω resistors, 1 wire to the R4, and short wires.',
-    rails: [R5, RG, RD, RC, R('GND2', 610, 'GND rail on the other side', 'GND −', K.railG)],
-    parts: [
-      {id: 'chip', kind: 'chip', name: 'Chip', x: 240, y: 300,
-        top: [['16','VCC'],['15','Q0'],['14','DS'],['13','OE'],['12','STCP'],['11','SHCP'],['10','MR'],['9',"Q7'"]],
-        bot: [['1','Q1'],['2','Q2'],['3','Q3'],['4','Q4'],['5','Q5'],['6','Q6'],['7','Q7'],['8','GND']],
-        dim: ['9'], pname: (id, lab) => `Chip pin ${id} (${lab})`},
-      ...leds,
-    ],
-    wires: [
-      {a: 'hdr:D11', b: 'rail:DATA', c: K.cyan, prev: true},
-      {a: 'hdr:D13', b: 'rail:CLOCK', c: K.amb, prev: true},
-      {a: 'chip.16', b: 'rail:5V', c: K.red},
-      {a: 'chip.10', b: 'rail:5V', c: K.red},
-      {a: 'chip.13', b: 'rail:GND', c: K.blk},
-      {a: 'chip.8', b: 'rail:GND2', c: K.blk},
-      {a: 'chip.14', b: 'rail:DATA', c: K.cyan},
-      {a: 'chip.11', b: 'rail:CLOCK', c: K.amb},
-      {a: 'chip.12', b: 'hdr:D9', c: K.teal},
-      {a: 'chip.15', b: 'led1.a', c: K.lime, d: 'M278 288 V262 H186 V430 H200 V440'},
-      ...[1,2,3,4,5,6,7].map(i => ({a: `chip.${i}`, b: `led${i+1}.a`, c: K.lime})),
-      ...[1,2,3,4,5,6,7,8].map(i => ({a: `led${i}.k`, b: 'rail:GND2', c: K.blk, via: '330', vlab: i === 1 ? '330 Ω each' : ' ', vside: -1, note: 'through a 330 Ω resistor'})),
-    ],
-    tips: ['Check the writing on top says <b>74HC595</b>. If it says L293D, that\'s the motor chip.',
-           'Push the chip across the gap in the middle of the breadboard, with the half-moon notch on the <b>left</b>. Pin 1 is then bottom left.',
-           'Each LED: <b>long leg</b> to the chip, <b>short leg</b> into its own row, then a 330 Ω resistor from that row to the GND rail.',
-           'Only 7 LEDs? Leave out LED 8 and set <code>LED_COUNT</code> to 7 in Config.h.'],
-    caption: 'Dashed wires are from step 3. The chip takes DATA and CLOCK from the shared rows and its own pin, D9.'},
-
-  {id: 'buzzer', title: 'Buzzer', head: 'digital', h: 440,
-    need: 'The passive buzzer and 2 wires.',
-    rails: [R5, RG],
-    parts: [{id: 'bz', kind: 'buzzer', name: 'Buzzer', x: 402, sp: 32, y: 300, top: [['+','+ leg'],['-','− leg']]}],
-    wires: [
-      {a: 'bz.+', b: 'hdr:D8', c: K.grn},
-      {a: 'bz.-', b: 'rail:GND', c: K.blk},
-    ],
-    tips: ['Use the <b>passive</b> buzzer. Turn them over: the passive one shows a green circuit board, the active one is sealed black.',
-           'The + leg is usually the longer one, and the + is often printed on top.'],
-    inset: 'buzzers',
-    caption: 'Two wires: + to D8, − to GND.'},
-
-  {id: 'servo', title: 'Servo', head: 'digital', h: 500,
-    need: 'The servo and 3 male-to-male wires.',
-    rails: [R5, RG],
-    parts: [{id: 'sv', kind: 'servo', name: 'Servo', xs: [250, 280, 310], y: 300, top: [['SIG','orange'],['5V','red'],['GND','brown']], pname: (id, lab) => `Servo ${lab} wire`}],
-    wires: [
-      {a: 'sv.SIG', b: 'hdr:D12', c: K.org},
-      {a: 'sv.5V', b: 'rail:5V', c: K.red},
-      {a: 'sv.GND', b: 'rail:GND', c: K.blk},
-    ],
-    tips: ['Push the jumper pins straight into the holes of the servo\'s plug.',
-           'Leave the arm off for now. The Servo setup screen tells you when to fit it.',
-           'If the board restarts when the servo moves, power the servo from the breadboard power module instead (see the fixes at the bottom).'],
-    caption: 'Orange is the signal wire. It goes to D12.'},
-
-  {id: 'knob', title: 'Knob (rotary encoder)', head: 'digital', h: 460,
-    need: 'The rotary encoder and 4 wires.',
-    rails: [R5, RG],
-    parts: [{id: 'enc', kind: 'encoder', name: 'Knob', x: 592, y: 300, top: [['GND','GND'],['+','+'],['SW','SW'],['DT','DT'],['CLK','CLK']], dim: ['SW']}],
-    wires: [
-      {a: 'enc.CLK', b: 'hdr:D0', c: K.pink},
-      {a: 'enc.DT', b: 'hdr:D1', c: K.ind},
-      {a: 'enc.+', b: 'rail:5V', c: K.red},
-      {a: 'enc.GND', b: 'rail:GND', c: K.blk},
-    ],
-    tips: ['Go by the names printed next to the pins. The order on yours may be the other way round.',
-           'SW stays empty.'],
-    caption: 'CLK to D0 and DT to D1, at the far right of the header.'},
-
-  {id: 'ctrl', title: 'The controller', head: 'cable', h: 520,
-    need: 'Mini breadboard, joystick, 3 push buttons, resistors: 2k, 5.1k and two 10k.',
-    rails: [R('C5', 130, '5V line', '5V +', K.red), R('CB', 190, 'BUTTONS line', 'BTN', K.org), R('CG', 222, 'GND line', 'GND −', K.railG)],
-    parts: [
-      {id: 'joy', kind: 'joystick', name: 'Joystick', x: 136, y: 300, top: [['GND','GND'],['+5V','+5V'],['VRx','VRx'],['VRy','VRy'],['SW','SW']]},
-      {id: 'ba', kind: 'button', name: 'Button A', label: 'A', x: 478, y: 300, top: [['1','leg 1'],['2','leg 2']]},
-      {id: 'bb', kind: 'button', name: 'Button B', label: 'B', x: 592, y: 300, top: [['1','leg 1'],['2','leg 2']]},
-      {id: 'bs', kind: 'button', name: 'Button START', label: 'START', x: 706, y: 300, top: [['1','leg 1'],['2','leg 2']]},
-    ],
-    wires: [
-      {a: 'joy.GND', b: 'rail:CG', c: K.blk},
-      {a: 'joy.+5V', b: 'rail:C5', c: K.red},
-      {a: 'joy.SW', b: 'rail:CB', c: K.org},
-      {a: 'rail:C5@782', b: 'rail:CB@782', c: K.grey, via: '10k', vside: -1, text: ['10k resistor', 'between the 5V line and the BUTTONS line'], note: 'this keeps the line high until a button is pressed'},
-      {a: 'ba.1', b: 'rail:CG', c: K.blk},
-      {a: 'ba.2', b: 'rail:CB', c: K.org, via: '2k', note: 'through the 2k resistor'},
-      {a: 'bb.1', b: 'rail:CG', c: K.blk},
-      {a: 'bb.2', b: 'rail:CB', c: K.org, via: '5.1k', note: 'through the 5.1k resistor'},
-      {a: 'bs.1', b: 'rail:CG', c: K.blk},
-      {a: 'bs.2', b: 'rail:CB', c: K.org, via: '10k', note: 'through the other 10k resistor'},
-      {a: 'hdr:5V', b: 'rail:C5', c: K.red},
-      {a: 'hdr:GND', b: 'rail:CG', c: K.blk},
-      {a: 'joy.VRx', b: 'hdr:X', c: K.blue},
-      {a: 'joy.VRy', b: 'hdr:Y', c: K.grn},
-      {a: 'hdr:BTN', b: 'rail:CB', c: K.org},
-    ],
-    tips: ['All the buttons share the <b>BUTTONS line</b>. Each one goes through a different resistor, so the Arduino can tell them apart by the voltage.',
-           'Push each button across the middle gap and use two legs that are <b>diagonally opposite</b> (see below).',
-           'The top of the drawing is the controller end of the 5 long wires. The next step plugs their other ends into the console.'],
-    inset: 'buttons',
-    caption: 'Joystick, three buttons and four resistors on the mini breadboard.'},
-
-  {id: 'cable', title: 'The 5-wire cable', head: 'power', h: 450,
-    need: 'The other ends of the 5 long wires (your rainbow ribbon is ideal).',
-    rails: [R5, RG],
-    parts: [{id: 'cb', kind: 'ctrl', name: 'Long wire', xs: [300, 338, 402, 440, 478], y: 300, top: [['5V','5V'],['GND','GND'],['X','X'],['Y','Y'],['BTN','BTN']], pname: (id) => `Long wire ${id}`}],
-    wires: [
-      {a: 'hdr:5V', b: 'rail:5V', c: K.red, prev: true},
-      {a: 'hdr:GND', b: 'rail:GND', c: K.blk, prev: true},
-      {a: 'cb.5V', b: 'rail:5V', c: K.red},
-      {a: 'cb.GND', b: 'rail:GND', c: K.blk},
-      {a: 'cb.X', b: 'hdr:A0', c: K.blue},
-      {a: 'cb.Y', b: 'hdr:A1', c: K.grn},
-      {a: 'cb.BTN', b: 'hdr:A2', c: K.org},
-    ],
-    tips: ['Tape the cable down where it reaches the console, so a tug on the controller can\'t pull wires out.',
-           'A3, A4 and A5 stay free for later.'],
-    caption: 'Dashed wires are from step 1. X, Y and BTN go to A0, A1 and A2.'},
+// The two ribbons, colours as in the photos
+const RIBBONS = [
+  {name: 'Joystick ribbon', pins: [['GND','orange'],['+5V','yellow'],['VRx','green'],['VRy','blue'],['SW','purple']], note: 'Orange is GND here.'},
+  {name: '8x8 matrix ribbon', pins: [['VCC','blue'],['GND','purple'],['DIN','grey'],['CS','white'],['CLK','black']], note: 'Black is CLK here, not ground.'},
 ];
 
-// ------------------------------------------------------------------ building a diagram
-function build(step) {
-  const head = HEAD[step.head];
-  const rails = step.rails;
-  const parts = {};
-  let partSvg = '';
-  for (const p of step.parts) {
-    const top = p.top || [], bot = p.bot || [];
-    const n = Math.max(top.length, bot.length, 1);
-    const xs = p.xs || Array.from({length: n}, (_, i) => p.x + i * (p.sp || SP));
-    const H = HGT[p.kind];
-    const pins = {};
-    const nm = (id, lab) => p.pname ? p.pname(id, lab) : `${p.name} ${lab}`;
-    const off = p.kind === 'led' ? 0 : 12;
-    top.forEach(([id, lab], i) => pins[id] = {x: xs[i], y: p.y - off, dir: -1, name: nm(id, lab), t: 'pin'});
-    bot.forEach(([id, lab], i) => pins[id] = {x: xs[i], y: p.y + H + off, dir: 1, name: nm(id, lab), t: 'pin'});
-    parts[p.id] = pins;
-    partSvg += drawPart(p, xs, H);
-  }
-  const ep = ref => {
-    const c = ref.indexOf(':');
-    if (c > 0) {
-      const kind = ref.slice(0, c), rest = ref.slice(c + 1);
-      if (kind === 'hdr') { const i = head.slots.indexOf(rest); return {x: sx(i), y: 61, dir: 1, t: 'hdr', name: hdrName(rest, head), key: i}; }
-      const [k, at] = rest.split('@');
-      const r = rails.find(r => r.k === k);
-      return {x: at ? +at : null, y: r.y, dir: 0, t: 'rail', name: r.name};
-    }
-    const [pid, pin] = ref.split('.');
-    return parts[pid][pin];
-  };
-  const used = new Set();
-  let wireSvg = '';
-  const list = [];
-  step.wires.forEach((w, i) => {
-    let A = ep(w.a), B = ep(w.b);
-    if (A.t === 'hdr') used.add(A.key);
-    if (B.t === 'hdr') used.add(B.key);
-    if (A.t === 'rail' && A.x == null) A = {...A, x: B.x};
-    if (B.t === 'rail' && B.x == null) B = {...B, x: A.x};
-    let d = w.d, mid;
-    if (!d) {
-      if (A.t === 'rail' || B.t === 'rail' || A.x === B.x) {
-        d = `M${A.x} ${A.y} L${B.x} ${B.y}`;
-        const P = A.t === 'pin' ? A : (B.t === 'pin' ? B : null);
-        mid = P ? [P.x, P.y + P.dir * 46] : [(A.x + B.x) / 2, (A.y + B.y) / 2];
-      } else {
-        const k = Math.max(50, Math.abs(A.y - B.y) * .45);
-        const da = A.dir || (B.y > A.y ? 1 : -1), db = B.dir || (A.y > B.y ? 1 : -1);
-        const c1 = [A.x, A.y + da * k], c2 = [B.x, B.y + db * k];
-        d = `M${A.x} ${A.y} C${c1[0]} ${c1[1]} ${c2[0]} ${c2[1]} ${B.x} ${B.y}`;
-        mid = [(A.x + 3 * c1[0] + 3 * c2[0] + B.x) / 8, (A.y + 3 * c1[1] + 3 * c2[1] + B.y) / 8];
-      }
-    }
-    const id = `${step.id}-${i}`;
-    let g = `<g class="wire${w.prev ? ' prev' : ''}" data-w="${w.prev ? '' : id}"><path class="h" d="${d}"/><path class="c" d="${d}" stroke="${w.c}"/>`;
-    for (const E of [A, B]) if (E.t !== 'pin') g += `<circle cx="${E.x}" cy="${E.y}" r="5" fill="${w.c}" stroke="#fff" stroke-width="2"/>`;
-    if (w.via && mid) g += resistor(mid[0], mid[1], w.via, w.vside || 1, w.vlab);
-    g += '</g>';
-    wireSvg += g;
-    if (!w.prev) list.push({id, c: w.c, from: w.text ? w.text[0] : A.name, to: w.text ? w.text[1] : B.name, note: w.note || ''});
-  });
+// ===================================================================== breadboards
+// Rows are numbered like your boards: the highest number on the left, 1 on the right.
+function mkBoard(rows, P, x0, top) {
+  const b = {rows, P, x0, top};
+  b.x = r => x0 + (rows - r) * P;
+  const a = top + 4.2 * P;
+  b.y = {Tm: top + 1.2 * P, Tp: top + 2.3 * P, a, b: a + P, c: a + 2 * P, d: a + 3 * P, e: a + 4 * P};
+  const f = b.y.e + 2 * P;
+  Object.assign(b.y, {f, g: f + P, h: f + 2 * P, i: f + 3 * P, j: f + 4 * P});
+  b.y.Bm = b.y.j + 2 * P; b.y.Bp = b.y.Bm + 1.1 * P;
+  b.bottom = b.y.Bp + 1.3 * P;
+  b.left = x0 - 1.6 * P; b.right = b.x(1) + 1.6 * P;
+  return b;
+}
+const CON = mkBoard(63, 13, 70, 150);   // the long board: console
+const CTL = mkBoard(30, 20, 78, 170);   // the short board: controller
 
-  // header strip
-  let hs = `<rect x="0" y="0" width="820" height="82" fill="${head.cable ? '#5f6b6d' : '#00787d'}"/><text x="14" y="20" fill="#fff" font-size="13.5" font-weight="700">${head.title}</text>`;
+function drawBoard(B, railNames) {
+  const P = B.P, W = B.right - B.left;
+  let s = `<rect x="${B.left}" y="${B.top}" width="${W}" height="${B.bottom - B.top}" rx="${P * .6}" fill="#f4f3ee" stroke="#d6d4cb" stroke-width="1.5"/>`;
+  s += `<rect x="${B.left}" y="${B.y.e + P * .5}" width="${W}" height="${P}" fill="#e3e1d8"/>`;
+  const ln = (y, c) => `<line x1="${B.left + P}" x2="${B.right - P}" y1="${y}" y2="${y}" stroke="${c}" stroke-width="1.8"/>`;
+  s += ln(B.y.Tm - P * .55, RAIL_BLUE) + ln(B.y.Tp + P * .55, COL.red) + ln(B.y.Bm - P * .55, RAIL_BLUE) + ln(B.y.Bp + P * .55, COL.red);
+  const hs = P * .28;
+  let holes = '';
+  for (let r = B.rows; r >= 1; r--) {
+    const x = B.x(r);
+    for (const c of 'abcdefghij') holes += `M${x - hs} ${B.y[c] - hs}h${hs * 2}v${hs * 2}h${-hs * 2}z`;
+    for (const k of ['Tm', 'Tp', 'Bm', 'Bp']) holes += `M${x - hs} ${B.y[k] - hs}h${hs * 2}v${hs * 2}h${-hs * 2}z`;
+    if (r === 1 || r % 5 === 0) {
+      s += `<text x="${x}" y="${(B.y.Tp + B.y.a) / 2 + 4}" text-anchor="middle" font-size="${P * .72}" font-weight="700" fill="#8b897f">${r}</text>`;
+      s += `<text x="${x}" y="${(B.y.j + B.y.Bm) / 2 + 4}" text-anchor="middle" font-size="${P * .72}" font-weight="700" fill="#8b897f">${r}</text>`;
+    }
+  }
+  s += `<path d="${holes}" fill="#b4b2a8"/>`;
+  for (const c of 'abcdefghij') {
+    s += `<text x="${B.left + P * .55}" y="${B.y[c] + P * .3}" text-anchor="middle" font-size="${P * .75}" font-weight="700" fill="#8b897f">${c}</text>`;
+    s += `<text x="${B.right - P * .55}" y="${B.y[c] + P * .3}" text-anchor="middle" font-size="${P * .75}" font-weight="700" fill="#8b897f">${c}</text>`;
+  }
+  const rn = railNames || {};
+  for (const [k, sign, col] of [['Tm', '−', RAIL_BLUE], ['Tp', '+', COL.red], ['Bm', '−', RAIL_BLUE], ['Bp', '+', COL.red]]) {
+    s += `<text x="${B.left - 6}" y="${B.y[k] + 5}" text-anchor="end" font-size="15" font-weight="800" fill="${col}">${rn[k] || sign}</text>`;
+  }
+  return s;
+}
+
+// ===================================================================== the Arduino's pins (strip at the top)
+const R4 = ['D13','D12','D11','D10','D9','D8',null,'D7','D6','D5','D4','D3','D2','D1','D0',null,'5V','GND',null,'A0','A1','A2'];
+const r4x = i => 44 + i * 25;
+function drawR4(used) {
+  let s = `<text x="20" y="17" font-size="14" font-weight="800" fill="#00787d">Arduino R4 pins</text>`;
   let run = [];
-  const flush = () => { if (run.length) hs += `<rect x="${sx(run[0]) - 14}" y="48" width="${(run.length - 1) * SP + 28}" height="26" rx="3" fill="${head.cable ? '#3e4749' : '#111'}"/>`; run = []; };
-  head.slots.forEach((n, i) => { if (n === null) flush(); else run.push(i); });
+  const flush = () => { if (run.length) s += `<rect x="${r4x(run[0]) - 12}" y="36" width="${(run.length - 1) * 25 + 24}" height="22" rx="3" fill="#00787d"/>`; run = []; };
+  R4.forEach((n, i) => { if (n === null) flush(); else run.push(i); });
   flush();
-  head.slots.forEach((n, i) => {
-    if (n === null) return;
-    const x = sx(i), u = used.has(i);
-    hs += `<rect x="${x - 8}" y="53" width="16" height="16" rx="2" fill="${u ? '#fff' : '#2b2b2b'}"/>`;
-    if (n) hs += `<text x="${x}" y="43" text-anchor="middle" font-size="${n.length > 4 ? 10.5 : (u ? 14 : 12.5)}" font-weight="${u ? 800 : 500}" fill="#fff" opacity="${u ? 1 : .6}">${n}</text>`;
+  R4.forEach((n, i) => {
+    if (!n) return;
+    const u = used.has(n), x = r4x(i);
+    s += `<rect x="${x - 7}" y="40" width="14" height="14" rx="2" fill="${u ? '#fff' : '#0b2d2f'}"/>`;
+    s += `<text x="${x}" y="32" text-anchor="middle" font-size="${u ? 12 : 10.5}" font-weight="${u ? 800 : 500}" fill="${u ? '#00787d' : '#8aa'}">${n}</text>`;
   });
+  return s;
+}
+const r4pt = n => ({x: r4x(R4.indexOf(n)), y: 50, k: 'up'});
 
-  // rails
-  let rs = '';
-  for (const r of rails) {
-    rs += `<rect x="70" y="${r.y - 8}" width="740" height="16" rx="8" fill="#f1f1ec" stroke="#deded6"/><line x1="80" x2="800" y1="${r.y}" y2="${r.y}" stroke="${r.col}" stroke-width="3"/>`;
-    rs += `<line x1="84" x2="800" y1="${r.y}" y2="${r.y}" stroke="#b9b9b0" stroke-width="3" stroke-dasharray="3 16" stroke-dashoffset="-6"/>`;
-    rs += `<text x="8" y="${r.y + 5}" font-size="13" font-weight="800" fill="${r.col}">${r.lab}</text>`;
-  }
-  if (step.board) {
-    // the middle of the breadboard: rows of 5 joined holes, and the gap
-    let bb = `<rect x="70" y="184" width="740" height="140" rx="6" fill="#f7f7f3" stroke="#e2e2da"/><rect x="70" y="250" width="740" height="8" fill="#e4e4dc"/>`;
-    for (let c = 0; c < 36; c++) for (let r = 0; r < 10; r++) {
-      const x = 86 + c * 20, y = 196 + r * 12 + (r >= 5 ? 14 : 0);
-      bb += `<rect x="${x - 2.5}" y="${y - 2.5}" width="5" height="5" fill="#c9c9c0"/>`;
+// ===================================================================== off-board modules
+const MODS = {
+  matrix: {title: '8x8 matrix (DIN side)', pins: ['VCC','GND','DIN','CS','CLK'], icon: 'matrix'},
+  servo:  {title: 'Servo plug', pins: ['SIG','5V','GND'], labs: ['orange','red','brown'], icon: 'servo'},
+  cable:  {title: 'Long wires from the controller', pins: ['5V','GND','X','Y','BTN'], icon: 'cable'},
+  joy:    {title: 'Joystick', pins: ['GND','+5V','VRx','VRy','SW'], icon: 'joy'},
+  cable2: {title: 'Long wires to the console', pins: ['5V','GND','X','Y','BTN'], icon: 'cable'},
+};
+function modBox(id, x, y) {
+  const m = MODS[id], n = m.pins.length, w = (n - 1) * 32 + 56, h = 84;
+  const pins = {};
+  let s = `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="#1d2224"/>`;
+  s += `<text x="${x + 10}" y="${y + 17}" font-size="12" font-weight="800" fill="#fff">${m.title}</text>`;
+  const ix = x + w - 30, iy = y + 40;
+  if (m.icon === 'matrix') for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) s += `<circle cx="${ix - 12 + c * 7}" cy="${iy - 12 + r * 7}" r="2.6" fill="${(r + c) % 3 ? '#ff4a3d' : '#5a1717'}"/>`;
+  if (m.icon === 'servo') s += `<rect x="${ix - 18}" y="${iy - 9}" width="36" height="18" rx="3" fill="#2470d8"/>`;
+  if (m.icon === 'joy') s += `<circle cx="${ix}" cy="${iy}" r="14" fill="#333" stroke="#000" stroke-width="2"/>`;
+  if (m.icon === 'cable') ['red', 'black', 'green', 'blue', 'purple'].forEach((c, i) => s += `<line x1="${ix - 16}" x2="${ix + 16}" y1="${iy - 10 + i * 5}" y2="${iy - 10 + i * 5}" stroke="${c === 'black' ? '#777' : COL[c]}" stroke-width="3"/>`);
+  m.pins.forEach((p, i) => {
+    const px = x + 28 + i * 32;
+    s += `<text x="${px}" y="${y + h - 10}" text-anchor="middle" font-size="11.5" font-weight="800" fill="${m.labs ? ['#fb8c00','#ff6b5e','#b08a74'][i] : '#fff'}">${m.labs ? m.labs[i] : p}</text>`;
+    s += `<rect x="${px - 3}" y="${y + h - 2}" width="6" height="10" fill="#c9a227"/>`;
+    pins[p] = {x: px, y: y + h + 8, k: 'up'};
+  });
+  return {s, pins, w};
+}
+
+// ===================================================================== drawing parts on a board
+function hole(B, ref) {
+  const m = ref.match(/^(\d+)([a-j])$/);
+  return {x: B.x(+m[1]), y: B.y[m[2]], k: 'hole'};
+}
+function railPt(B, ref) {
+  const m = ref.match(/^([TB])([+-])@([\d.]+)$/);
+  return {x: B.x(+m[3]), y: B.y[m[1] + (m[2] === '+' ? 'p' : 'm')], k: 'rail'};
+}
+function gold(B, ref) { const p = hole(B, ref), d = B.P * .32; return `<rect x="${p.x - d}" y="${p.y - d}" width="${d * 2}" height="${d * 2}" fill="#d4ad2b" stroke="#7a6212" stroke-width=".8"/>`; }
+
+function drawPart(B, it) {
+  const P = B.P;
+  let s = '';
+  switch (it.kind) {
+    case 'lcd': {
+      const x1 = B.x(63) - P * .2, y1 = B.y.j - P * .6, w = 31.5 * P, h = 14 * P;
+      s += `<rect x="${x1}" y="${y1}" width="${w}" height="${h}" rx="5" fill="#2e7d32"/>`;
+      s += `<rect x="${x1 + 3 * P}" y="${y1 + 4 * P}" width="${25.5 * P}" height="${7 * P}" rx="3" fill="#102a8a"/><rect x="${x1 + 3.5 * P}" y="${y1 + 4.5 * P}" width="${24.5 * P}" height="${6 * P}" rx="2" fill="#2f6cf0"/>`;
+      s += `<text x="${x1 + w / 2}" y="${y1 + 7.2 * P}" text-anchor="middle" font-family="ui-monospace,Menlo,monospace" font-size="${P * 1.5}" fill="#e3edff">PAUL ARCADE 2.0</text>`;
+      s += `<text x="${x1 + w / 2}" y="${y1 + 9.4 * P}" text-anchor="middle" font-family="ui-monospace,Menlo,monospace" font-size="${P * 1.5}" fill="#e3edff">MEGA  EDITION</text>`;
+      s += `<rect x="${B.x(60) - P * .5}" y="${B.y.j - P * .5}" width="${16 * P}" height="${P}" fill="#1b1b1b"/>`;
+      for (let r = 60; r >= 45; r--) s += gold(B, `${r}j`);
+      s += `<text x="${B.x(60)}" y="${B.y.j + P * 1.7}" text-anchor="middle" font-size="${P * .9}" font-weight="800" fill="#fff">1</text><text x="${B.x(45)}" y="${B.y.j + P * 1.7}" text-anchor="middle" font-size="${P * .9}" font-weight="800" fill="#fff">16</text>`;
+      s += `<text x="${x1 + w / 2}" y="${y1 + 12.6 * P}" text-anchor="middle" font-size="${P * .95}" font-weight="700" fill="#c8e6c9">LCD lies flat and hangs over the edge</text>`;
+      break;
     }
-    bb += `<rect x="${86 + 14 * 20 - 7}" y="189" width="14" height="57" rx="5" fill="none" stroke="${K.hot || '#ff4f00'}" stroke-width="2.5"/>`;
-    bb += `<text x="${86 + 15 * 20}" y="${206}" font-size="13" font-weight="800" fill="#ff4f00">these 5 holes are joined</text>`;
-    bb += `<text x="${86 + 15 * 20}" y="${258}" font-size="12" font-weight="700" fill="#8a8a80">the middle gap: nothing crosses it</text>`;
-    rs += bb;
+    case 'pot':
+      s += `<rect x="${B.x(59) - P * .9}" y="${B.y.c - P * 1.1}" width="${3.8 * P}" height="${3.2 * P}" rx="4" fill="#1f5fbf"/><circle cx="${B.x(58)}" cy="${B.y.d - P * .4}" r="${P * 1.05}" fill="#eef1f4"/><line x1="${B.x(58)}" x2="${B.x(58)}" y1="${B.y.d - P * 1.2}" y2="${B.y.d + P * .4}" stroke="#9aa5b1" stroke-width="3"/>`;
+      s += gold(B, '59e') + gold(B, '58e') + gold(B, '57e');
+      break;
+    case 'chip': {
+      const x1 = B.x(40) - P * .6, x2 = B.x(33) + P * .6, y1 = B.y.e - P * .45, y2 = B.y.f + P * .45;
+      s += `<rect x="${x1}" y="${y1}" width="${x2 - x1}" height="${y2 - y1}" rx="3" fill="#1b1b1b"/><circle cx="${x1}" cy="${(y1 + y2) / 2}" r="${P * .45}" fill="#f4f3ee"/>`;
+      s += `<text x="${(x1 + x2) / 2 + P * .3}" y="${(y1 + y2) / 2 + P * .35}" text-anchor="middle" font-size="${P * .95}" font-weight="800" fill="#ddd">74HC595</text>`;
+      for (let r = 40; r >= 33; r--) s += gold(B, `${r}e`) + gold(B, `${r}f`);
+      break;
+    }
+    case 'led': {
+      const cx = (B.x(it.A) + B.x(it.C)) / 2, cy = B.y.g, r = P * .95;
+      s += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="#a5d66a" stroke="#4f7d22" stroke-width="1.5"/><line x1="${cx + r * .55}" x2="${cx + r * .55}" y1="${cy - r * .83}" y2="${cy + r * .83}" stroke="#4f7d22" stroke-width="1.5"/>`;
+      s += `<text x="${cx - 1}" y="${cy + P * .33}" text-anchor="middle" font-size="${P * .85}" font-weight="800" fill="#1b5e20">${it.n}</text>`;
+      break;
+    }
+    case 'buzzer': {
+      const cx = (B.x(24) + B.x(21)) / 2, cy = B.y.d;
+      s += `<circle cx="${cx}" cy="${cy}" r="${2.36 * P}" fill="#151515"/><circle cx="${cx}" cy="${cy}" r="${P * .45}" fill="#333"/><text x="${B.x(24)}" y="${cy - P * .9}" text-anchor="middle" font-size="${P * 1.1}" font-weight="800" fill="#fff">+</text>`;
+      break;
+    }
+    case 'encoder': {
+      // standing upright on its bent pins, knob facing you
+      const x1 = B.x(8) - P * .7, x2 = B.x(4) + P * .7;
+      s += `<rect x="${B.x(6) - P * .45}" y="${B.y.e}" width="${P * .9}" height="${B.y.g - B.y.e}" fill="#b0b6ba"/>`;
+      s += `<circle cx="${B.x(6)}" cy="${B.y.g + P * .2}" r="${P * 1.45}" fill="#8f989d" stroke="#5f686d" stroke-width="1.5"/><circle cx="${B.x(6)}" cy="${B.y.g + P * .2}" r="${P * .8}" fill="#c9d0d4"/>`;
+      s += `<rect x="${x1}" y="${B.y.e - P * .35}" width="${x2 - x1}" height="${P * .7}" rx="2" fill="#151515"/>`;
+      for (let r = 8; r >= 4; r--) s += gold(B, `${r}e`);
+      s += `<text x="${B.x(8)}" y="${B.y.d + P * .1}" text-anchor="middle" font-size="${P * .75}" font-weight="800" fill="#555">CLK</text><text x="${B.x(4)}" y="${B.y.d + P * .1}" text-anchor="middle" font-size="${P * .75}" font-weight="800" fill="#555">GND</text>`;
+      break;
+    }
+    case 'button': {
+      const cx = B.x(it.N - 1), cy = (B.y.e + B.y.f) / 2, d = 2.6 * P;
+      s += `<rect x="${cx - d / 2}" y="${cy - d / 2}" width="${d}" height="${d}" rx="4" fill="#444"/><circle cx="${cx}" cy="${cy}" r="${P * .8}" fill="#111"/>`;
+      s += gold(B, `${it.N}e`) + gold(B, `${it.N}f`) + gold(B, `${it.N - 2}e`) + gold(B, `${it.N - 2}f`);
+      s += `<text x="${cx}" y="${B.y.h + P * .35}" text-anchor="middle" font-size="${P * .9}" font-weight="800" fill="#222">${it.label}</text>`;
+      break;
+    }
   }
-  const H = step.h;
-  const svg = `<svg viewBox="0 0 820 ${H}" role="img" aria-label="${step.caption}">${hs}${rs}${partSvg}${wireSvg}</svg>`;
-  return {svg, list};
-}
-
-// ------------------------------------------------------------------ small extra drawings
-const INSETS = {
-  buzzers: `<figure class="sheet small inset"><svg viewBox="0 0 420 170" role="img" aria-label="Underneath, the passive buzzer shows a green circuit board, the active buzzer is sealed black.">
-    <text x="105" y="24" text-anchor="middle" font-size="15" font-weight="800" fill="#1b5e20">Passive: use this one</text>
-    <circle cx="105" cy="92" r="52" fill="#151515"/><circle cx="105" cy="92" r="40" fill="#2e7d32"/><rect x="80" y="78" width="16" height="9" fill="#c9a227"/><rect x="112" y="96" width="14" height="8" fill="#c9a227"/><circle cx="92" cy="104" r="4" fill="#ddd"/><circle cx="118" cy="80" r="4" fill="#ddd"/>
-    <text x="315" y="24" text-anchor="middle" font-size="15" font-weight="800" fill="#b71c1c">Active: not this one</text>
-    <circle cx="315" cy="92" r="52" fill="#151515"/><circle cx="315" cy="92" r="40" fill="#0b0b0b"/><circle cx="299" cy="92" r="4" fill="#ddd"/><circle cx="331" cy="92" r="4" fill="#ddd"/>
-    <text x="210" y="162" text-anchor="middle" font-size="13" fill="#555">Both seen from underneath</text></svg>
-    <figcaption>Turn them over: green board = passive.</figcaption></figure>`,
-  buttons: `<figure class="sheet small inset"><svg viewBox="0 0 440 200" role="img" aria-label="A push button has four legs. Use two legs that are diagonally opposite, across the middle gap.">
-    <rect x="20" y="20" width="400" height="160" rx="8" fill="#f7f7f3" stroke="#e2e2da"/><rect x="20" y="94" width="400" height="12" fill="#e4e4dc"/>
-    <rect x="160" y="46" width="108" height="108" rx="6" fill="#444"/><circle cx="214" cy="100" r="34" fill="#121212"/>
-    <circle cx="160" cy="46" r="9" fill="#c9a227"/><circle cx="268" cy="46" r="9" fill="#c9c9c0"/><circle cx="160" cy="154" r="9" fill="#c9c9c0"/><circle cx="268" cy="154" r="9" fill="#c9a227"/>
-    <circle cx="160" cy="46" r="15" fill="none" stroke="#ff4f00" stroke-width="3"/><circle cx="268" cy="154" r="15" fill="none" stroke="#ff4f00" stroke-width="3"/>
-    <text x="150" y="40" text-anchor="end" font-size="14" font-weight="800" fill="#ff4f00">leg 1</text><text x="282" y="174" font-size="14" font-weight="800" fill="#ff4f00">leg 2</text>
-    <text x="300" y="104" font-size="12" font-weight="700" fill="#8a8a80">middle gap</text></svg>
-    <figcaption>Use two diagonally opposite legs, and the button always switches.</figcaption></figure>
-    <figure class="sheet small inset"><svg viewBox="0 0 440 150" role="img" aria-label="The four resistor values for the controller and their colour bands.">
-    ${[['2k','Button A'],['5.1k','Button B'],['10k','START'],['10k','pull-up']].map(([v, who], i) => {
-      const x = 60 + i * 100;
-      return `<line x1="${x}" y1="24" x2="${x}" y2="104" stroke="#9e9e9e" stroke-width="2"/>${resistor(x, 64, v, 1, ' ')}<text x="${x}" y="126" text-anchor="middle" font-size="15" font-weight="800" fill="#222">${OHM[v]}</text><text x="${x}" y="144" text-anchor="middle" font-size="12" fill="#555">${who}</text>`;
-    }).join('')}</svg>
-    <figcaption>Elegoo's resistor strips are labelled. If one's loose, match the bands.</figcaption></figure>`
-};
-
-// ------------------------------------------------------------------ overview and pin map
-const pinMap = {
-  digital: [['SCL',''],['SDA',''],['AREF',''],['GND',''],['D13','CLOCK row',K.amb],['D12','servo',K.org],['D11','DATA row',K.cyan],['D10','8x8 CS',K.pur],['D9','chip pin 12',K.teal],['D8','buzzer',K.grn],
-            ['D7','LCD RS',K.pur],['D6','LCD E',K.amb],['D5','LCD D4',K.cyan],['D4','LCD D5',K.grn],['D3','LCD D6',K.org],['D2','LCD D7',K.brn],['D1','knob DT',K.ind],['D0','knob CLK',K.pink]],
-  power: [['',''],['IOREF',''],['RESET',''],['3.3V',''],['5V','5V rail',K.red],['GND','GND rail',K.blk],['GND',''],['VIN','']],
-  analog: [['A0','stick X',K.blue],['A1','stick Y',K.grn],['A2','buttons',K.org],['A3','free'],['A4','free'],['A5','free']]
-};
-function mapSvg() {
-  let s = `<rect x="150" y="160" width="600" height="460" rx="20" fill="#00878f" stroke="#006469" stroke-width="3"/>`;
-  [[175,185],[725,185],[175,595],[725,595]].forEach(([x,y]) => s += `<circle cx="${x}" cy="${y}" r="9" fill="#fff" stroke="#00666b" stroke-width="3"/>`);
-  s += `<rect x="124" y="220" width="56" height="40" rx="10" fill="#c3cacf" stroke="#8d969b" stroke-width="2"/><text x="196" y="246" font-size="15" font-weight="800" fill="#fff">USB</text>`;
-  s += `<rect x="116" y="470" width="86" height="66" rx="4" fill="#1d1d1d"/>`;
-  s += `<text x="240" y="330" font-size="28" font-weight="800" fill="#fff">UNO R4</text><text x="240" y="362" font-size="28" font-weight="800" fill="#fff">WiFi</text>`;
-  for (let r = 0; r < 8; r++) for (let c = 0; c < 12; c++) s += `<circle cx="${430 + c * 16}" cy="${300 + r * 16}" r="4.5" fill="${SMILE[r] & (0x80 >> Math.max(0, c - 2)) && c >= 2 && c < 10 ? '#ff6a4d' : '#bfe3e0'}"/>`;
-  s += `<text x="518" y="448" text-anchor="middle" font-size="14" font-weight="700" fill="#e0f7f5">built-in LED grid: shows your score</text>`;
-  const strip = (xs, y) => `<rect x="${xs[0] - 12}" y="${y}" width="${xs[xs.length - 1] - xs[0] + 24}" height="24" rx="3" fill="#111"/>`;
-  const dx = [], g1 = 262, p = 22;
-  for (let i = 0; i < 10; i++) dx.push(g1 + i * p);
-  for (let i = 0; i < 8; i++) dx.push(g1 + 9 * p + 36 + i * p);
-  s += strip(dx.slice(0, 10), 168) + strip(dx.slice(10), 168);
-  pinMap.digital.forEach(([n, what, col], i) => {
-    const x = dx[i], on = !!col;
-    s += `<rect x="${x - 7}" y="173" width="14" height="14" fill="${on ? col : '#2e2e2e'}" stroke="${on ? '#fff' : '#000'}" stroke-width="${on ? 2 : 1}"/>`;
-    s += `<text transform="translate(${x + 5} 156) rotate(-90)" font-size="15" font-weight="${on ? 800 : 500}" fill="${on ? col : '#9aa3a5'}">${n}${what ? '  ' + what : ''}</text>`;
-  });
-  const px = [], ax = [];
-  for (let i = 0; i < 8; i++) px.push(372 + i * p);
-  for (let i = 0; i < 6; i++) ax.push(588 + i * p);
-  s += strip(px, 588) + strip(ax, 588);
-  pinMap.power.forEach(([n, what, col], i) => {
-    const x = px[i], on = !!col;
-    s += `<rect x="${x - 7}" y="593" width="14" height="14" fill="${on ? col : '#2e2e2e'}" stroke="${on ? '#fff' : '#000'}" stroke-width="${on ? 2 : 1}"/>`;
-    if (n) s += `<text transform="translate(${x - 5} 628) rotate(90)" font-size="15" font-weight="${on ? 800 : 500}" fill="${on ? col : '#9aa3a5'}">${n}${what ? '  ' + what : ''}</text>`;
-  });
-  pinMap.analog.forEach(([n, what, col], i) => {
-    const x = ax[i], on = !!col;
-    s += `<rect x="${x - 7}" y="593" width="14" height="14" fill="${on ? col : '#2e2e2e'}" stroke="${on ? '#fff' : '#000'}" stroke-width="${on ? 2 : 1}"/>`;
-    s += `<text transform="translate(${x - 5} 628) rotate(90)" font-size="15" font-weight="${on ? 800 : 500}" fill="${on ? col : '#9aa3a5'}">${n}  ${what}</text>`;
-  });
-  s += `<text x="24" y="40" font-size="14" font-weight="700" fill="#555">Top edge</text><text x="24" y="760" font-size="14" font-weight="700" fill="#555">Bottom edge</text>`;
   return s;
 }
 
-function overviewSvg() {
-  let s = `<rect x="14" y="20" width="520" height="250" rx="14" fill="#eef6f6" stroke="#cfe2e2" stroke-width="2"/><text x="34" y="52" font-size="18" font-weight="800" fill="#00787d">Console</text>`;
-  s += `<rect x="34" y="72" width="110" height="84" rx="8" fill="#00878f"/><text x="89" y="120" text-anchor="middle" font-size="15" font-weight="800" fill="#fff">R4</text>`;
-  s += `<rect x="168" y="70" width="170" height="60" rx="4" fill="#2e7d32"/><rect x="180" y="80" width="146" height="40" rx="2" fill="#2f6cf0"/><text x="253" y="150" text-anchor="middle" font-size="13" font-weight="700" fill="#333">LCD</text>`;
-  s += `<rect x="360" y="66" width="72" height="72" rx="4" fill="#161616"/>`;
-  for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) s += `<circle cx="${368 + c * 8}" cy="${74 + r * 8}" r="2.6" fill="${SMILE[r] & (0x80 >> c) ? '#ff4a3d' : '#4a1414'}"/>`;
-  s += `<text x="396" y="156" text-anchor="middle" font-size="13" font-weight="700" fill="#333">8x8</text>`;
-  s += `<rect x="452" y="74" width="64" height="40" rx="6" fill="#2470d8"/><text x="484" y="156" text-anchor="middle" font-size="13" font-weight="700" fill="#333">servo</text>`;
-  for (let i = 0; i < 8; i++) s += `<circle cx="${50 + i * 22}" cy="${200}" r="7" fill="#9ccc65" stroke="#558b2f"/>`;
-  s += `<text x="127" y="234" text-anchor="middle" font-size="13" font-weight="700" fill="#333">LED bar</text>`;
-  s += `<circle cx="270" cy="200" r="22" fill="#151515"/><text x="270" y="244" text-anchor="middle" font-size="13" font-weight="700" fill="#333">buzzer</text>`;
-  s += `<circle cx="370" cy="200" r="22" fill="#9aa3a8"/><circle cx="370" cy="200" r="13" fill="#c9d0d4"/><text x="370" y="244" text-anchor="middle" font-size="13" font-weight="700" fill="#333">knob</text>`;
-  s += `<rect x="620" y="40" width="186" height="210" rx="14" fill="#f4f4f0" stroke="#dcdcd2" stroke-width="2"/><text x="640" y="72" font-size="18" font-weight="800" fill="#333">Controller</text>`;
-  s += `<circle cx="672" cy="140" r="34" fill="#2a2a2a"/><circle cx="672" cy="140" r="22" fill="#1d1d1d"/>`;
-  [['A', 748, 110], ['B', 748, 160], ['START', 748, 210]].forEach(([t, x, y]) => s += `<rect x="${x - 16}" y="${y - 16}" width="32" height="32" rx="4" fill="#444"/><circle cx="${x}" cy="${y}" r="10" fill="#111"/><text x="${x - 24}" y="${y + 5}" text-anchor="end" font-size="12" font-weight="800" fill="#333">${t}</text>`);
-  [K.red, K.blk, K.blue, K.grn, K.org].forEach((c, i) => s += `<path d="M534 ${120 + i * 10} C580 ${120 + i * 10} 575 ${110 + i * 14} 620 ${110 + i * 14}" fill="none" stroke="${c}" stroke-width="4"/>`);
-  s += `<text x="577" y="190" text-anchor="middle" font-size="13" font-weight="800" fill="#333">5 wires</text>`;
+function resistor(p1, p2, v, lab) {
+  const dx = p2.x - p1.x, dy = p2.y - p1.y, L = Math.hypot(dx, dy), ang = Math.atan2(dy, dx) * 180 / Math.PI;
+  const mx = (p1.x + p2.x) / 2, my = (p1.y + p2.y) / 2, bl = Math.min(26, L * .7), bw = 9;
+  let s = `<line x1="${p1.x}" y1="${p1.y}" x2="${p2.x}" y2="${p2.y}" stroke="#8d8d8d" stroke-width="2"/>`;
+  s += `<g transform="translate(${mx} ${my}) rotate(${ang})"><rect x="${-bl / 2}" y="${-bw / 2}" width="${bl}" height="${bw}" rx="4" fill="#8fb9e0" stroke="#5b83ab"/>`;
+  [-.34, -.19, -.04, .11, .35].forEach((f, i) => s += `<rect x="${f * bl - 1.3}" y="${-bw / 2}" width="2.6" height="${bw}" fill="${BANDS[v][i]}"/>`);
+  s += `</g>`;
+  if (lab) s += `<text x="${mx + 8}" y="${my + 4}" font-size="12" font-weight="800" fill="#333">${lab}</text>`;
   return s;
 }
 
-// ------------------------------------------------------------------ switch-on list and fixes
+function wirePath(A, Z, down) {
+  const up = p => p.k === 'up';
+  if (up(A) && up(Z)) { const k = 46 + Math.abs(A.x - Z.x) * .06; return `M${A.x} ${A.y} C${A.x} ${A.y + k} ${Z.x} ${Z.y + k} ${Z.x} ${Z.y}`; }
+  if (up(Z)) return wirePath(Z, A);
+  if (up(A)) { const k = Math.max(40, (Z.y - A.y) * .5); return `M${A.x} ${A.y} C${A.x} ${A.y + k} ${Z.x} ${Z.y - k} ${Z.x} ${Z.y}`; }
+  const dx = Z.x - A.x;
+  if (Math.abs(dx) < 2) return `M${A.x} ${A.y} Q${A.x + 9} ${(A.y + Z.y) / 2} ${Z.x} ${Z.y}`;
+  if (down) return `M${A.x} ${A.y} Q${(A.x + Z.x) / 2} ${Math.max(A.y, Z.y) + 6 + Math.abs(dx) * .05} ${Z.x} ${Z.y}`;
+  const lift = 8 + Math.abs(dx) * .16;
+  return `M${A.x} ${A.y} Q${(A.x + Z.x) / 2} ${Math.min(A.y, Z.y) - lift} ${Z.x} ${Z.y}`;
+}
+
+// ===================================================================== the steps
+// W = a plain jumper wire. R = a ribbon wire (its colour is fixed).
+const W = (a, b, cn, text, sub) => ({t: 'wire', a, b, cn, text: `<span class="cn">${cap(cn)}</span> wire: ${text}`, sub});
+const R = (a, b, cn, rib, text, sub) => ({t: 'wire', a, b, cn, text: `${rib} <span class="cn">${cn}</span>: ${text}`, sub});
+const LED_A = [31, 28, 25, 22, 19, 16, 13, 10];
+
+const STEPS = [
+  {id: 'power', title: 'Power', board: 'con', need: '3 jumper wires: 1 red, 2 black.',
+    items: [
+      W('R:5V', 'T+@63', 'red', 'Arduino <b>5V</b> → top <b>+ rail</b> (red line), left end'),
+      W('R:GND', 'T-@62', 'black', 'Arduino <b>GND</b> → top <b>− rail</b> (blue line), left end'),
+      W('T-@3', 'B-@3', 'black', 'top <b>− rail</b> → bottom <b>− rail</b>, at row 3 (right end)', 'The LCD will cover the bottom rails on the left, so they get linked on the right.'),
+    ],
+    tips: ['Each rail is one long strip. Red line = +, blue line = −.',
+           'If a red or blue line has a break halfway along, that rail is split in two. Bridge the break with a short wire of the same kind (red for +, black for −).']},
+
+  {id: 'lcd', title: 'LCD screen', board: 'con', need: 'LCD, 10k potentiometer, 220 Ω resistor and 13 jumper wires.',
+    items: [
+      {t: 'part', kind: 'lcd', text: 'LCD: its 16 pins go in <b>60j to 45j</b>, pin 1 (VSS) in <b>60j</b>', sub: 'The screen lies flat, hanging over the bottom edge of the board.'},
+      {t: 'part', kind: 'pot', text: 'Potentiometer: legs in <b>59e, 58e, 57e</b>', sub: 'Legs too wide apart? Use 60e, 58e, 56e and move its two wires to 60a and 56a.'},
+      W('59a', 'T+@59', 'red', '<b>59a</b> → top + rail (pot)'),
+      W('57a', 'T-@57', 'black', '<b>57a</b> → top − rail (pot)'),
+      W('58b', '58h', 'white', '<b>58b</b> → <b>58h</b> (pot middle leg to LCD V0)', 'It jumps over the pot and the middle gap.'),
+      W('60f', 'T-@61', 'black', '<b>60f</b> → top − rail (LCD VSS)'),
+      W('59f', 'T+@58', 'red', '<b>59f</b> → top + rail (LCD VDD)'),
+      W('57f', 'R:D7', 'orange', '<b>57f</b> → Arduino <b>D7</b> (RS)'),
+      W('56f', 'T-@56', 'black', '<b>56f</b> → top − rail (RW)'),
+      W('55f', 'R:D6', 'yellow', '<b>55f</b> → Arduino <b>D6</b> (E)'),
+      W('50f', 'R:D5', 'green', '<b>50f</b> → Arduino <b>D5</b>'),
+      W('49f', 'R:D4', 'blue', '<b>49f</b> → Arduino <b>D4</b>'),
+      W('48f', 'R:D3', 'purple', '<b>48f</b> → Arduino <b>D3</b>'),
+      W('47f', 'R:D2', 'grey', '<b>47f</b> → Arduino <b>D2</b>'),
+      {t: 'res', a: '46e', b: '46f', v: '220', lab: '220 Ω', text: '<b>220 Ω</b> resistor from <b>46e</b> to <b>46f</b>', sub: 'Across the middle gap. It powers the backlight.'},
+      W('46a', 'T+@46', 'red', '<b>46a</b> → top + rail (backlight)'),
+      W('45f', 'T-@44', 'black', '<b>45f</b> → top − rail (K)'),
+    ],
+    tips: ['Rows 54 to 51 (LCD pins 7 to 10) stay empty.',
+           'The six data wires go orange, yellow, green, blue, purple, grey from left to right, like a rainbow. Easy to check.',
+           'Blank screen or solid blocks later on: turn the potentiometer.']},
+
+  {id: 'leds', title: 'LED bar and its chip', board: 'con', need: '74HC595 chip, 8 green LEDs (7 is fine), 8 × 330 Ω resistors, 15 jumper wires.',
+    items: [
+      {t: 'part', kind: 'chip', text: '<b>74HC595</b> across the middle gap, rows <b>40 to 33</b>', sub: 'Notch on the left (the row 40 end). Pins in 40e to 33e and 40f to 33f. Check it says 74HC595, not L293D.'},
+      W('40a', 'T+@40', 'red', '<b>40a</b> → top + rail (chip power)'),
+      W('34a', 'T+@34', 'red', '<b>34a</b> → top + rail (chip MR)'),
+      W('37a', 'T-@37', 'black', '<b>37a</b> → top − rail (chip OE)'),
+      W('33i', 'B-@30', 'black', '<b>33i</b> → bottom − rail, near row 30 (chip GND)', 'Just right of the LCD, where the rail is uncovered.'),
+      W('R:D11', '38a', 'grey', 'Arduino <b>D11</b> → <b>38a</b>', 'Row 38 top (a to d) is now the <b>DATA row</b>. Grey, like the matrix\'s DIN wire.'),
+      W('R:D13', '35a', 'brown', 'Arduino <b>D13</b> → <b>35a</b>', 'Row 35 top (a to d) is now the <b>CLOCK row</b>.'),
+      W('R:D9', '36a', 'yellow', 'Arduino <b>D9</b> → <b>36a</b> (chip latch)'),
+      ...LED_A.map((A, k) => ({t: 'part', kind: 'led', n: k + 1, A, C: A - 1, text: `LED ${k + 1}: long leg in <b>${A}g</b>, short leg in <b>${A - 1}g</b>`})),
+      W('39b', '31f', 'green', '<b>39b</b> → <b>31f</b> (chip to LED 1)'),
+      ...[40, 39, 38, 37, 36, 35, 34].map((q, i) => ({...W(`${q}h`, `${LED_A[i + 1]}h`, 'green', `<b>${q}h</b> → <b>${LED_A[i + 1]}h</b> (chip to LED ${i + 2})`), down: true})),
+      ...LED_A.map((A, k) => ({t: 'res', a: `${A - 1}j`, b: `B-@${A - 1}`, v: '330', lab: k === 0 ? '330 Ω' : '', text: `<b>330 Ω</b> from <b>${A - 1}j</b> to the bottom − rail (LED ${k + 1})`})),
+    ],
+    tips: ['LED long leg = +. It always goes in the row with the green wire from the chip.',
+           'Short green wires from your box of cut wires are ideal for the chip-to-LED links. Any colour works if you run out of green.',
+           'Only 7 LEDs? Skip LED 8 and set <code>LED_COUNT</code> to 7 in Config.h.']},
+
+  {id: 'buzzer', title: 'Buzzer', board: 'con', need: 'The passive buzzer (green board underneath) and 2 jumper wires.',
+    items: [
+      {t: 'part', kind: 'buzzer', text: 'Buzzer: <b>+</b> leg in <b>24d</b>, <b>−</b> leg in <b>21d</b>', sub: 'If the legs are closer, use 22d for the − leg and 22a for its wire.'},
+      W('R:D8', '24a', 'green', 'Arduino <b>D8</b> → <b>24a</b>'),
+      W('21a', 'T-@21', 'black', '<b>21a</b> → top − rail'),
+    ],
+    tips: ['Turn both buzzers over. The passive one shows a green circuit board. The sealed black one can only beep at one pitch.']},
+
+  {id: 'matrix', title: '8x8 matrix', board: 'con', mod: 'matrix', need: 'The matrix with its ribbon already on the DIN side, as in your photo.',
+    items: [
+      R('M:VCC', 'T+@42', 'blue', 'Matrix ribbon', '(VCC) → top + rail'),
+      R('M:GND', 'T-@41', 'purple', 'Matrix ribbon', '(GND) → top − rail'),
+      R('M:DIN', '38b', 'grey', 'Matrix ribbon', '(DIN) → <b>38b</b> (DATA row)'),
+      R('M:CS', 'R:D10', 'white', 'Matrix ribbon', '(CS) → Arduino <b>D10</b>'),
+      R('M:CLK', '35b', 'black', 'Matrix ribbon', '(CLK) → <b>35b</b> (CLOCK row)', 'Careful: on this ribbon black is CLK, not ground.'),
+    ],
+    tips: ['Keep the ribbon on the side marked <b>DIN</b>, where it is now. The side with the bare pins (DOUT) is for chaining a second matrix.',
+           'If the far end of the ribbon is a socket rather than a pin, push a male-to-male jumper into it to reach the board.',
+           'The matrix sits off the board, above it, facing you.']},
+
+  {id: 'servo', title: 'Servo', board: 'con', mod: 'servo', need: '3 jumper wires pushed into the servo\'s plug: orange, red, black.',
+    items: [
+      W('M:SIG', 'R:D12', 'orange', 'servo\'s <b>orange</b> socket → Arduino <b>D12</b>'),
+      W('M:5V', 'T+@29', 'red', 'servo\'s <b>red</b> socket → top + rail'),
+      W('M:GND', 'T-@28', 'black', 'servo\'s <b>brown</b> socket → top − rail'),
+    ],
+    tips: ['Match each jumper to the servo wire colour it plugs into. Black stands in for the brown one.',
+           'Leave the arm off for now. Settings > Servo setup tells you when to fit it.']},
+
+  {id: 'knob', title: 'Knob', board: 'con', need: 'The rotary encoder and 4 jumper wires: white, purple, red, black.',
+    items: [
+      {t: 'part', kind: 'encoder', text: 'Knob: its 5 bent pins in <b>8e to 4e</b>, standing upright, knob facing you', sub: 'CLK in 8e, DT 7e, SW 6e, + 5e, GND 4e. If the names run the other way on yours, move each wire to the row of the pin it\'s named after.'},
+      W('8a', 'R:D0', 'white', '<b>8a</b> → Arduino <b>D0</b> (CLK)'),
+      W('7a', 'R:D1', 'purple', '<b>7a</b> → Arduino <b>D1</b> (DT)'),
+      W('5a', 'T+@5', 'red', '<b>5a</b> → top + rail (+)'),
+      W('4a', 'T-@4', 'black', '<b>4a</b> → top − rail (GND)'),
+    ],
+    tips: ['Both ribbons are used by the joystick and the matrix, so the knob stands in the breadboard on its own bent pins instead.',
+           'SW (6e) gets no wire.']},
+
+  {id: 'ctrl', title: 'Controller board', board: 'ctl', mods: ['joy', 'cable2'], need: 'The short board, joystick with its ribbon, 3 buttons, resistors 2k, 5.1k and two 10k, 4 short wires, and 5 long jumper wires: red, black, green, blue, purple.',
+    items: [
+      {t: 'part', kind: 'button', N: 22, label: 'A', text: 'Button <b>A</b> across the gap: legs in <b>22e, 22f, 20e, 20f</b>'},
+      {t: 'part', kind: 'button', N: 15, label: 'B', text: 'Button <b>B</b>: legs in <b>15e, 15f, 13e, 13f</b>'},
+      {t: 'part', kind: 'button', N: 8, label: 'START', text: 'Button <b>START</b>: legs in <b>8e, 8f, 6e, 6f</b>'},
+      W('22a', 'T-@22', 'black', '<b>22a</b> → top − rail (A)'),
+      W('15a', 'T-@15', 'black', '<b>15a</b> → top − rail (B)'),
+      W('8a', 'T-@8', 'black', '<b>8a</b> → top − rail (START)'),
+      {t: 'res', a: '20j', b: 'B-@20', v: '2k', lab: '2k', text: '<b>2k</b> resistor from <b>20j</b> to the bottom BTN rail'},
+      {t: 'res', a: '13j', b: 'B-@13', v: '5.1k', lab: '5.1k', text: '<b>5.1k</b> resistor from <b>13j</b> to the bottom BTN rail'},
+      {t: 'res', a: '6j', b: 'B-@6', v: '10k', lab: '10k', text: '<b>10k</b> resistor from <b>6j</b> to the bottom BTN rail'},
+      {t: 'res', a: 'B+@3', b: 'B-@3', v: '10k', lab: '10k', text: 'The other <b>10k</b> between the two bottom rails, near row 3', sub: 'Bend its legs so one goes in each bottom rail.'},
+      W('T+@1', 'B+@1', 'red', 'top + rail → bottom + rail, at row 1'),
+      R('M:joy.GND', 'T-@25', 'orange', 'Joystick ribbon', '(GND) → top − rail'),
+      R('M:joy.+5V', 'T+@24', 'yellow', 'Joystick ribbon', '(+5V) → top + rail'),
+      R('M:joy.VRx', '29a', 'green', 'Joystick ribbon', '(VRx) → <b>29a</b>'),
+      R('M:joy.VRy', '27a', 'blue', 'Joystick ribbon', '(VRy) → <b>27a</b>'),
+      R('M:joy.SW', 'B-@24', 'purple', 'Joystick ribbon', '(SW) → bottom BTN rail'),
+      W('M:cable2.5V', 'T+@5', 'red', 'long one, 5V: top + rail'),
+      W('M:cable2.GND', 'T-@4', 'black', 'long one, GND: top − rail'),
+      W('M:cable2.X', '29b', 'green', 'long one, X: <b>29b</b>', 'Same colour as the joystick wire next to it.'),
+      W('M:cable2.Y', '27b', 'blue', 'long one, Y: <b>27b</b>'),
+      W('M:cable2.BTN', 'B-@2', 'purple', 'long one, BTN: bottom BTN rail'),
+    ],
+    tips: ['<b>On this board the bottom blue rail is NOT ground.</b> It is the BUTTONS line. Stick a bit of tape on it saying BTN.',
+           'Each button straddles the middle gap. The rows matter, not which way round it goes.',
+           'Hold the joystick next to the left end of the board, with its ribbon plugged in as shown.',
+           'Plug one end of each long wire in here now. The other ends go into the console in the next step.']},
+
+  {id: 'cable', title: 'Cable to the console', board: 'con', mod: 'cable', need: 'The other ends of the 5 long wires.',
+    items: [
+      W('M:5V', 'T+@12', 'red', 'long 5V → console top + rail'),
+      W('M:GND', 'T-@11', 'black', 'long GND → console top − rail'),
+      W('M:X', 'R:A0', 'green', 'long X → Arduino <b>A0</b>'),
+      W('M:Y', 'R:A1', 'blue', 'long Y → Arduino <b>A1</b>'),
+      W('M:BTN', 'R:A2', 'purple', 'long BTN → Arduino <b>A2</b>'),
+    ],
+    tips: ['Tape the 5 wires together and tape them down at the console end, so a tug can\'t pull them out.',
+           'A3, A4 and A5 stay free for later.']},
+];
+
+const PREP = [
+  {id: 'boards-0', text: 'Pull the LCD out of the small board on the yellow holder and put it aside', sub: 'It moves to the long board in step 3.'},
+  {id: 'boards-1', text: 'Take everything else off that small board (old wires, LEDs, button, resistors, buzzer)', sub: 'The Arduino stays on the holder. The small board stays empty for now.'},
+  {id: 'boards-2', text: 'Unclip the short board from the right end of the long board', sub: 'That short board becomes the controller.'},
+  {id: 'boards-3', text: 'Put the long board right of the Arduino, with row 60 at the left', sub: 'Just how it lies in your photo: numbers count down to 1 at the right, a to e on top, f to j at the bottom.'},
+];
+
+// ===================================================================== building one step's drawing
+function sceneFor(si) {
+  const st = STEPS[si];
+  const isCon = st.board === 'con';
+  const B = isCon ? CON : CTL;
+  const width = isCon ? 950 : 760;
+  const height = isCon ? 532 : 580;
+  const mods = {};
+  let modSvg = '';
+  const modIds = st.mods || (st.mod ? [st.mod] : []);
+  modIds.forEach((id, i) => {
+    const m = MODS[id], w = (m.pins.length - 1) * 32 + 56;
+    const x = isCon ? width - w - 14 : (i === 0 ? 30 : width - w - 20);
+    const box = modBox(id, x, 14);
+    mods[id] = box.pins;
+    modSvg += box.s;
+  });
+  const pt = ref => {
+    if (ref.startsWith('R:')) return r4pt(ref.slice(2));
+    if (ref.startsWith('M:')) {
+      const rest = ref.slice(2);
+      if (rest.includes('.')) { const [m, p] = rest.split('.'); return mods[m][p]; }
+      return mods[modIds[0]][rest];
+    }
+    if (/^[TB][+-]@/.test(ref)) return railPt(B, ref);
+    return hole(B, ref);
+  };
+  const layers = {part: '', res: '', wire: ''};
+  const used = new Set();
+  STEPS.forEach((s2, sj) => {
+    if (sj > si || s2.board !== st.board) return;
+    s2.items.forEach((it, k) => {
+      const mine = sj === si;
+      const offBoard = [it.a, it.b].some(r => r && r.startsWith('M:'));
+      if (!mine && offBoard) return;   // older modules aren't drawn
+      for (const r of [it.a, it.b]) if (r && r.startsWith('R:')) used.add(r.slice(2));
+      const id = `${s2.id}-${k}`;
+      let g = '';
+      if (it.t === 'part') g = drawPart(B, it);
+      else if (it.t === 'res') g = resistor(pt(it.a), pt(it.b), it.v, mine ? it.lab : '');
+      else {
+        const A = pt(it.a), Z = pt(it.b), d = wirePath(A, Z, it.down);
+        const c = COL[it.cn], white = it.cn === 'white';
+        g = `<path class="h" d="${d}" stroke="${white ? '#5a5a5a' : '#ffffff'}"/><path class="w" d="${d}" stroke="${c}"/>`;
+        for (const E of [A, Z]) if (E.k !== 'up') g += `<circle cx="${E.x}" cy="${E.y}" r="${B.P * .34}" fill="${c}" stroke="${white ? '#5a5a5a' : '#fff'}" stroke-width="1.2"/><circle class="ring" cx="${E.x}" cy="${E.y}" r="${B.P * .85}" fill="none" stroke="#ff4f00" stroke-width="2.5"/>`;
+      }
+      layers[it.t] += `<g class="it${mine ? '' : ' old'}" data-w="${mine ? id : ''}">${g}</g>`;
+    });
+  });
+  let s = drawBoard(B, isCon ? null : {Tm: 'GND', Tp: '5V', Bm: 'BTN', Bp: '5V'});
+  if (isCon) s += drawR4(used);
+  s += modSvg;
+  if (!isCon) s += `<text x="${B.left}" y="${B.bottom + 26}" font-size="14" font-weight="700" fill="#555">The short board, same way round as the long one: row 30 on the left.</text>`;
+  s += layers.part + layers.res + layers.wire;
+  return `<svg viewBox="0 0 ${width} ${height}" role="img" aria-label="${st.title}: breadboard top view with this step's parts and wires highlighted">${s}</svg>`;
+}
+
+// ===================================================================== desk overview
+function deskSvg() {
+  let s = '';
+  s += `<g opacity=".45"><rect x="430" y="18" width="70" height="230" rx="6" fill="#f4f3ee" stroke="#cfcdc4"/><rect x="520" y="160" width="62" height="88" rx="5" fill="#2e8b57"/><rect x="592" y="160" width="62" height="88" rx="5" fill="#f39c12"/><rect x="664" y="160" width="62" height="88" rx="5" fill="#f4f3ee" stroke="#cfcdc4"/></g>`;
+  s += `<text x="580" y="60" font-size="18" font-weight="800" fill="#8a8a8a">Spare for now</text><text x="580" y="84" font-size="14" fill="#8a8a8a">the tall board and the 3 minis</text>`;
+  s += `<rect x="20" y="230" width="200" height="220" rx="8" fill="#f4b400"/><rect x="40" y="244" width="160" height="104" rx="8" fill="#00878f"/><text x="120" y="302" text-anchor="middle" font-size="16" font-weight="800" fill="#fff">Arduino</text>`;
+  s += `<rect x="40" y="356" width="160" height="80" rx="5" fill="#f4f3ee" stroke="#cfcdc4"/><text x="120" y="392" text-anchor="middle" font-size="13" font-weight="800" fill="#555">small board:</text><text x="120" y="410" text-anchor="middle" font-size="13" font-weight="800" fill="#555">clear it</text>`;
+  s += `<rect x="240" y="300" width="470" height="110" rx="8" fill="#f4f3ee" stroke="#00787d" stroke-width="4"/>`;
+  s += `<text x="475" y="352" text-anchor="middle" font-size="22" font-weight="800" fill="#00787d">CONSOLE</text><text x="475" y="376" text-anchor="middle" font-size="14" font-weight="700" fill="#00787d">the long board</text>`;
+  s += `<text x="256" y="322" font-size="13" font-weight="800" fill="#777">60</text><text x="690" y="322" font-size="13" font-weight="800" fill="#777">1</text>`;
+  s += `<rect x="730" y="300" width="150" height="110" rx="8" fill="#f4f3ee" stroke="#d81b60" stroke-width="4"/>`;
+  s += `<text x="805" y="350" text-anchor="middle" font-size="18" font-weight="800" fill="#d81b60">CONTROLLER</text><text x="805" y="372" text-anchor="middle" font-size="13" font-weight="700" fill="#d81b60">the short board</text>`;
+  s += `<text x="805" y="440" text-anchor="middle" font-size="13" font-weight="700" fill="#d81b60">unclip it from the long one</text>`;
+  s += `<path d="M712 355 h14" stroke="#d81b60" stroke-width="3" stroke-dasharray="4 4"/>`;
+  return s;
+}
+
+// ===================================================================== switch-on list and fixes
 const ON = [
   ['Hands off the joystick, then plug in the USB.', 'It learns where the stick rests as it starts.'],
   ['You hear the start-up tune and see PAUL ARCADE 2.0.', ''],
@@ -677,83 +590,91 @@ const ON = [
 ];
 const FIXES = [
   ['LCD lit but blank, or solid blocks', 'Turn the potentiometer.'],
-  ['LCD shows gibberish', 'Check the six data wires in step 2.'],
+  ['LCD shows gibberish', 'Check the rainbow: 57f orange to D7, 55f yellow to D6, then green, blue, purple, grey from 50f to 47f into D5 to D2.'],
   ['8x8 picture sideways or upside down', 'Change <code>MATRIX_ROTATION</code> (0 to 3) in Config.h.'],
   ['8x8 picture mirrored', 'Set <code>MATRIX_MIRROR</code> to true.'],
-  ['8x8 blank', 'Check DIN, CS, CLK and that VCC is on 5V. Make sure you used the DIN side.'],
-  ['LEDs random or all on', 'Check chip pin 10 (5V) and pin 13 (GND).'],
+  ['8x8 blank', 'Check grey (DIN) in 38b, black (CLK) in 35b, white (CS) in D10, blue on + and purple on −.'],
+  ['LEDs random or all on', 'Check 40a and 34a go to the + rail and 37a to the − rail.'],
   ['LED bar fills from the wrong end', 'Set <code>LEDS_REVERSE</code> to true.'],
+  ['One LED never lights', 'Turn it round (long leg in the row with the green wire), or check its resistor.'],
   ['Stick works backwards', 'Set <code>JOY_INVERT_X</code> or <code>JOY_INVERT_Y</code> to true. Sideways instead of up: <code>JOY_SWAP_XY</code>.'],
   ['Buttons read A about 290, B about 515, START about 680', 'The joystick has its own pull-up. Set <code>BTN_LIMIT_A</code> 404, <code>BTN_LIMIT_B</code> 600, <code>BTN_LIMIT_START</code> 852.'],
   ['Needle sweeps 10 to 0', 'Set <code>SERVO_REVERSE</code> to true.'],
-  ['Board restarts when the servo moves', 'Power the servo from the breadboard power module with the 9V battery, and join its GND to the R4 GND.'],
+  ['Board restarts when the servo moves', 'Power the servo from the breadboard power module with the 9V battery, and join its GND to the console − rail.'],
   ['Knob needs 2 clicks per number', 'Set <code>ENC_STEPS_PER_CLICK</code> to 2.'],
+  ['Knob counts backwards', 'Set <code>ENC_REVERSE</code> to true.'],
   ['No sound', 'Settings > Sound must be ON, and it must be the passive buzzer.'],
 ];
 
-// ------------------------------------------------------------------ state
-const KEY = 'paulArcadeWiring1';
+// ===================================================================== state and page
+const KEY = 'paulArcadeWiring3';
 let state = {done: {}};
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} };
-const esc = s => String(s);
+const groups = {};
 let total = 0;
-const stepWires = {};
 
-function row(item) {
-  return `<li data-w="${item.id}"><input type="checkbox" id="c-${item.id}"><label for="c-${item.id}"><span class="box"></span>${item.c ? `<i class="chip" style="background:${item.c}"></i>` : ''}<span class="txt"><b>${esc(item.from)}</b>${item.to ? ` → <b>${esc(item.to)}</b>` : ''}${item.note ? `<small>${item.note}</small>` : ''}</span></label></li>`;
+function row(id, text, sub, chip) {
+  const ch = chip === 'part' ? '<i class="chip part"></i>' : (chip ? `<i class="chip" style="background:${chip}"></i>` : '');
+  return `<li data-w="${id}"><input type="checkbox" id="c-${id}"><label for="c-${id}"><span class="box"></span>${ch}<span class="txt">${text}${sub ? `<small>${sub}</small>` : ''}</span></label></li>`;
 }
 
 function render() {
-  document.getElementById('ovsvg').innerHTML = overviewSvg();
-  document.getElementById('mapsvg').innerHTML = mapSvg();
-  let html = '', links = '';
-  STEPS.forEach((st, n) => {
-    const {svg, list} = build(st);
-    stepWires[st.id] = list.map(l => l.id);
-    total += list.length;
-    links += `<a href="#s-${st.id}" id="l-${st.id}">${st.title.replace(/ \(.*\)/, '')} <small id="lc-${st.id}"></small></a>`;
-    html += `<section class="band sec" id="s-${st.id}"><div class="wrap">
-      <div class="sh"><span class="badge">${n + 1}</span><h2>${st.title}</h2><span class="cnt" id="cnt-${st.id}"></span></div>
+  document.getElementById('ribbons').innerHTML = RIBBONS.map(r => `<div><b>${r.name}</b>${r.pins.map(([p, c]) => `<span><i style="background:${COL[c]}"></i>${p} ${c}</span>`).join('')}<small style="display:block;margin-top:6px;opacity:.9">${r.note}</small></div>`).join('');
+  document.getElementById('desk').innerHTML = deskSvg();
+  let dots = '';
+  for (const x of [110, 170, 230, 290]) for (const y of [44, 62, 80, 126, 144, 162]) dots += `<rect x="${x - 4}" y="${y - 4}" width="8" height="8" fill="#b4b2a8"/>`;
+  document.getElementById('holedots').innerHTML = dots;
+  document.getElementById('list-boards').innerHTML = PREP.map(p => row(p.id, p.text, p.sub, '')).join('');
+  groups.boards = PREP.map(p => p.id);
+  total = PREP.length;
+  let html = '', links = `<a href="#s-boards" id="l-boards">Boards <small id="lc-boards"></small></a>`;
+  STEPS.forEach((st, si) => {
+    const ids = st.items.map((_, k) => `${st.id}-${k}`);
+    groups[st.id] = ids;
+    total += ids.length;
+    links += `<a href="#s-${st.id}" id="l-${st.id}">${st.title} <small id="lc-${st.id}"></small></a>`;
+    const list = st.items.map((it, k) => row(ids[k], it.text, it.sub, it.t === 'wire' ? COL[it.cn] : 'part')).join('');
+    html += `<section class="band sec${si % 2 ? ' alt' : ''}" id="s-${st.id}"><div class="wrap">
+      <div class="sh"><span class="badge">${si + 2}</span><h2>${st.title}</h2><span class="cnt" id="cnt-${st.id}"></span></div>
       <p class="need"><b>You need:</b> ${st.need}</p>
-      <div class="step">
-        <figure class="sheet" data-step="${st.id}"><div class="scroll">${svg}</div><figcaption>${st.caption}</figcaption></figure>
-        <div data-step="${st.id}"><ol class="list">${list.map(row).join('')}</ol><ul class="tips">${st.tips.map(t => `<li>${t}</li>`).join('')}</ul>${st.inset ? INSETS[st.inset] : ''}</div>
-      </div></div></section>`;
+      <figure class="sheet"><div class="scroll">${sceneFor(si)}</div><figcaption>${st.board === 'con' ? 'The long board (console). Faded parts are from earlier steps.' : 'The short board (controller).'} Tap a line below to light up that part or wire.</figcaption></figure>
+      <ul class="how"><li><b>Coloured lines</b> are wires, in the colour to use</li><li><b>Blue striped</b> bits are resistors</li><li><b>Gold squares</b> are where a part's legs go</li></ul>
+      <div class="cols"><ol class="list">${list}</ol><ul class="tips">${st.tips.map(t => `<li>${t}</li>`).join('')}</ul></div>
+    </div></section>`;
   });
   links += `<a href="#s-on">Switch on</a>`;
   document.getElementById('steps').innerHTML = html;
   document.getElementById('links').innerHTML = links;
-  document.getElementById('onlist').innerHTML = ON.map((o, i) => row({id: `on-${i}`, from: o[0], note: o[1]})).join('');
+  document.getElementById('onlist').innerHTML = ON.map((o, i) => row(`on-${i}`, o[0], o[1], '')).join('');
   document.getElementById('fixes').innerHTML = FIXES.map(f => `<tr><td>${f[0]}</td><td>${f[1]}</td></tr>`).join('');
   for (const id in state.done) { const cb = document.getElementById(`c-${id}`); if (cb) cb.checked = !!state.done[id]; }
   refresh();
 }
 
 function refresh() {
-  let doneCount = 0;
-  for (const st of STEPS) {
-    const ids = stepWires[st.id];
-    const d = ids.filter(id => state.done[id]).length;
-    doneCount += d;
-    const cnt = document.getElementById(`cnt-${st.id}`);
-    cnt.textContent = d === ids.length ? `All ${ids.length} done` : `${d} of ${ids.length} wires`;
-    cnt.classList.toggle('full', d === ids.length);
-    const lc = document.getElementById(`lc-${st.id}`);
-    lc.textContent = d === ids.length ? '✓' : `${d}/${ids.length}`;
-    document.getElementById(`l-${st.id}`).classList.toggle('full', d === ids.length);
+  let done = 0;
+  for (const g in groups) {
+    const ids = groups[g], d = ids.filter(id => state.done[id]).length;
+    done += d;
+    const full = d === ids.length;
+    const cnt = document.getElementById(`cnt-${g}`);
+    if (cnt) { cnt.textContent = full ? 'All done' : `${d} of ${ids.length} done`; cnt.classList.toggle('full', full); }
+    const lc = document.getElementById(`lc-${g}`);
+    if (lc) lc.textContent = full ? '✓' : `${d}/${ids.length}`;
+    const l = document.getElementById(`l-${g}`);
+    if (l) l.classList.toggle('full', full);
   }
-  document.querySelectorAll('.wire[data-w]').forEach(g => g.classList.toggle('done', !!state.done[g.dataset.w]));
-  document.getElementById('ptext').textContent = `${doneCount} of ${total} wires`;
-  document.getElementById('pbar').style.width = `${total ? doneCount / total * 100 : 0}%`;
+  document.querySelectorAll('.it[data-w]').forEach(g => g.classList.toggle('done', !!state.done[g.dataset.w]));
+  document.getElementById('ptext').textContent = `${done} of ${total} done`;
+  document.getElementById('pbar').style.width = `${total ? done / total * 100 : 0}%`;
 }
 
-// highlight a wire in its drawing and its row in the list
 function highlight(sec, id) {
   if (!sec) return;
-  const svg = sec.querySelector('svg[role=img]');
+  const svg = sec.querySelector('figure svg');
   if (svg) {
     svg.classList.toggle('focus', !!id);
-    svg.querySelectorAll('.wire').forEach(g => g.classList.toggle('on', !!id && g.dataset.w === id));
+    svg.querySelectorAll('.it').forEach(g => g.classList.toggle('on', !!id && g.dataset.w === id));
   }
   sec.querySelectorAll('ol.list li').forEach(li => li.classList.toggle('on', !!id && li.dataset.w === id));
 }

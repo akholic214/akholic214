@@ -1,233 +1,235 @@
-# Paul Arcade 2.0: wiring guide
+# Paul Arcade 2.0: wiring, hole by hole
 
-No soldering, no extra parts. Everything here is in the Elegoo kit or already on your desk.
+The visual version of this guide is `wiring-guide.html`: open it in a browser. It has a drawing of the real breadboard for every step and a checklist to tick. This file has the same steps as text.
 
-**There's a visual version of this guide:** open `wiring-guide.html` in a browser. It has a drawing for every step and a checklist you tick as you go.
+No soldering, no extra parts.
 
-## The big picture
+## How to read a hole name
 
-There are two boards:
+**57f** means row 57, column f. The numbers and letters are printed on the breadboard.
 
-- **The console**: the R4 WiFi plus your main breadboard, holding the LCD, the 8x8 matrix, the LED bar, the buzzer, the servo and the knob.
-- **The controller**: a mini breadboard with the joystick and three buttons, joined to the console by **5 wires**.
+- The 5 holes a to e in a row are joined. So are f to j. The two halves are **not** joined across the middle gap.
+- The long rails along the edges are joined all the way along. Red line = +, blue line = −.
+- If a red or blue line has a break halfway along, that rail is split there: bridge it with a short wire.
 
-Every pin on the R4 is used, and three are left free for later:
+## Wire colours
 
-| R4 pin | Goes to |
-|---|---|
-| D0 | Knob CLK |
-| D1 | Knob DT |
-| D2 | LCD pin 14 (D7) |
-| D3 | LCD pin 13 (D6) |
-| D4 | LCD pin 12 (D5) |
-| D5 | LCD pin 11 (D4) |
-| D6 | LCD pin 6 (E) |
-| D7 | LCD pin 4 (RS) |
-| D8 | Buzzer + |
-| D9 | 74HC595 pin 12 |
-| D10 | 8x8 matrix CS |
-| D11 | DATA row (then 8x8 matrix DIN **and** 74HC595 pin 14) |
-| D12 | Servo orange wire |
-| D13 | CLOCK row (then 8x8 matrix CLK **and** 74HC595 pin 11) |
-| A0 | Controller: joystick VRx |
-| A1 | Controller: joystick VRy |
-| A2 | Controller: buttons wire |
-| A3, A4, A5 | Free (IR receiver and motion sensor later) |
-| 5V, GND | Breadboard power rails |
+For plain jumper wires, the colour given is a suggestion, but keep red for + and black for −.
 
-D11 and D13 each go to two places. Two jumper wires won't fit in one R4 socket, so use a shared row:
+The two ribbons have fixed colours, and the steps use them:
 
-- Pick an empty row of 5 holes on the breadboard and call it **DATA**. Run a wire from **D11** to it.
-- Pick another empty row and call it **CLOCK**. Run a wire from **D13** to it.
-- The matrix and the LED chip then both plug into those rows. A bit of tape labelling them helps.
+| Joystick ribbon | | 8x8 matrix ribbon | |
+|---|---|---|---|
+| GND | **orange** | VCC | **blue** |
+| +5V | **yellow** | GND | **purple** |
+| VRx | **green** | DIN | **grey** |
+| VRy | **blue** | CS | **white** |
+| SW | **purple** | CLK | **black** (not ground!) |
 
-Each part also has its own "select" pin (D10 and D9), so they never get mixed up.
+## 1. Which board is which
 
-Before you start: unplug the USB cable while you're wiring, and run a red wire from **5V** and a black wire from **GND** on the R4 to the long + and - rails of your main breadboard. "5V" and "GND" below mean those rails.
+- **Console: the long breadboard.** It goes right of the Arduino with **row 60 on the left**, numbers counting down to 1 on the right, a to e on top and f to j at the bottom, just as it lies in the desk photo.
+- **Controller: the short breadboard** clipped onto the long one's right end. Unclip it.
+- **The Arduino stays on the yellow holder.** Pull the LCD out of the holder's small board and keep it for step 3, then take everything else off that small board.
+- Spare for now: the tall breadboard and the 3 mini breadboards.
 
----
+## 2. Power (console)
 
-## 1. LCD 16x2
-
-If your LCD already works, keep its power, contrast and backlight wires as they are. Only the six data wires (RS, E, D4 to D7) move to new pins.
-
-| LCD pin | Name | Connect to |
+| Colour | From | To |
 |---|---|---|
-| 1 | VSS | GND |
-| 2 | VDD | 5V |
-| 3 | V0 | Middle leg of a 10k potentiometer (outer legs to 5V and GND) |
-| 4 | RS | **D7** |
-| 5 | RW | GND |
-| 6 | E | **D6** |
-| 7 to 10 | D0 to D3 | Nothing |
-| 11 | D4 | **D5** |
-| 12 | D5 | **D4** |
-| 13 | D6 | **D3** |
-| 14 | D7 | **D2** |
-| 15 | A (backlight +) | 5V through a 220 ohm resistor |
-| 16 | K (backlight -) | GND |
+| red | Arduino 5V | top + rail, left end |
+| black | Arduino GND | top − rail, left end |
+| black | top − rail at row 3 | bottom − rail at row 3 |
 
-The potentiometer sets the contrast. If the screen shows nothing or a row of solid blocks, turn it.
+The LCD covers the bottom rails on the left, which is why they're linked on the right.
 
-## 2. 8x8 matrix (the module with 5 pins)
+## 3. LCD screen (console)
 
-| Matrix pin | Connect to |
+**Parts**
+- LCD: 16 pins in **60j to 45j**, pin 1 (VSS) in 60j. The screen lies flat and hangs over the bottom edge.
+- Potentiometer: legs in **59e, 58e, 57e**. (Legs too wide? Use 60e, 58e, 56e, and put its two wires in 60a and 56a.)
+- 220 Ω resistor from **46e to 46f**, across the middle gap.
+
+**Wires**
+
+| Colour | From | To |
+|---|---|---|
+| red | 59a | top + rail (pot) |
+| black | 57a | top − rail (pot) |
+| white | 58b | 58h (pot middle leg to LCD V0) |
+| black | 60f | top − rail (VSS) |
+| red | 59f | top + rail (VDD) |
+| orange | 57f | Arduino D7 (RS) |
+| black | 56f | top − rail (RW) |
+| yellow | 55f | Arduino D6 (E) |
+| green | 50f | Arduino D5 |
+| blue | 49f | Arduino D4 |
+| purple | 48f | Arduino D3 |
+| grey | 47f | Arduino D2 |
+| red | 46a | top + rail (backlight) |
+| black | 45f | top − rail (K) |
+
+Rows 54 to 51 stay empty. Blank screen or solid blocks: turn the potentiometer.
+
+## 4. LED bar and its chip (console)
+
+**Parts**
+- 74HC595 across the middle gap in **rows 40 to 33**, notch on the left (row 40 end): pins in 40e to 33e and 40f to 33f. Check it says 74HC595, not L293D.
+- 8 LEDs, long leg (+) first:
+
+| LED | Long leg | Short leg | 330 Ω resistor |
+|---|---|---|---|
+| 1 | 31g | 30g | 30j → bottom − rail |
+| 2 | 28g | 27g | 27j → bottom − rail |
+| 3 | 25g | 24g | 24j → bottom − rail |
+| 4 | 22g | 21g | 21j → bottom − rail |
+| 5 | 19g | 18g | 18j → bottom − rail |
+| 6 | 16g | 15g | 15j → bottom − rail |
+| 7 | 13g | 12g | 12j → bottom − rail |
+| 8 | 10g | 9g | 9j → bottom − rail |
+
+**Wires**
+
+| Colour | From | To |
+|---|---|---|
+| red | 40a | top + rail (chip power) |
+| red | 34a | top + rail (chip MR) |
+| black | 37a | top − rail (chip OE) |
+| black | 33i | bottom − rail near row 30 (chip GND) |
+| grey | Arduino D11 | 38a: row 38 top is now the **DATA row** |
+| brown | Arduino D13 | 35a: row 35 top is now the **CLOCK row** |
+| yellow | Arduino D9 | 36a (chip latch) |
+| green | 39b | 31f (LED 1) |
+| green | 40h | 28h (LED 2) |
+| green | 39h | 25h (LED 3) |
+| green | 38h | 22h (LED 4) |
+| green | 37h | 19h (LED 5) |
+| green | 36h | 16h (LED 6) |
+| green | 35h | 13h (LED 7) |
+| green | 34h | 10h (LED 8) |
+
+Only 7 LEDs? Leave out LED 8 and set `LED_COUNT` to 7 in `Config.h`.
+
+## 5. Buzzer (console)
+
+Use the **passive** buzzer: underneath, it shows a green circuit board.
+
+- Buzzer + leg in **24d**, − leg in **21d** (if the legs are closer, use 22d and move its wire to 22a).
+
+| Colour | From | To |
+|---|---|---|
+| green | Arduino D8 | 24a |
+| black | 21a | top − rail |
+
+## 6. 8x8 matrix (console)
+
+Keep the ribbon on the **DIN** side, where it is now. The matrix sits above the board, facing you. If the far end of the ribbon is a socket, push a male-to-male jumper into it.
+
+| Ribbon colour | Matrix pin | To |
+|---|---|---|
+| blue | VCC | top + rail |
+| purple | GND | top − rail |
+| grey | DIN | 38b (DATA row) |
+| white | CS | Arduino D10 |
+| black | CLK | 35b (CLOCK row) |
+
+## 7. Servo (console)
+
+Push 3 jumper wires into the servo's plug, matching its wire colours (black stands in for brown).
+
+| Jumper | Servo socket | To |
+|---|---|---|
+| orange | orange | Arduino D12 |
+| red | red | top + rail |
+| black | brown | top − rail |
+
+Leave the arm off until Settings > Servo setup tells you to fit it.
+
+## 8. Knob (console)
+
+The knob's pins are bent at 90°, so it stands upright in the board, knob facing you.
+
+- Pins in **8e to 4e**: CLK 8e, DT 7e, SW 6e, + 5e, GND 4e. If the names run the other way on yours, move each wire to the row of the pin it's named after.
+
+| Colour | From | To |
+|---|---|---|
+| white | 8a | Arduino D0 (CLK) |
+| purple | 7a | Arduino D1 (DT) |
+| red | 5a | top + rail |
+| black | 4a | top − rail |
+
+## 9. Controller (the short board)
+
+Same way round as the long board: row 30 on the left.
+
+**On this board the bottom blue rail is NOT ground. It's the BUTTONS line.** Put tape on it saying BTN.
+
+**Parts**
+- Button A across the gap: legs in 22e, 22f, 20e, 20f
+- Button B: 15e, 15f, 13e, 13f
+- Button START: 8e, 8f, 6e, 6f
+- 2k resistor: 20j → bottom BTN rail
+- 5.1k resistor: 13j → bottom BTN rail
+- 10k resistor: 6j → bottom BTN rail
+- The other 10k: between the two bottom rails near row 3 (one leg in each)
+
+**Wires**
+
+| Colour | From | To |
+|---|---|---|
+| black | 22a | top − rail (A) |
+| black | 15a | top − rail (B) |
+| black | 8a | top − rail (START) |
+| red | top + rail at row 1 | bottom + rail at row 1 |
+| joystick orange | GND | top − rail |
+| joystick yellow | +5V | top + rail |
+| joystick green | VRx | 29a |
+| joystick blue | VRy | 27a |
+| joystick purple | SW | bottom BTN rail |
+| long red | | top + rail |
+| long black | | top − rail |
+| long green (X) | | 29b |
+| long blue (Y) | | 27b |
+| long purple (BTN) | | bottom BTN rail |
+
+## 10. Cable to the console
+
+The other ends of the 5 long wires:
+
+| Long wire | To |
 |---|---|
-| VCC | 5V |
-| GND | GND |
-| DIN | **DATA row** (from D11) |
-| CS | **D10** |
-| CLK | **CLOCK row** (from D13) |
+| red | console top + rail |
+| black | console top − rail |
+| green (X) | Arduino A0 |
+| blue (Y) | Arduino A1 |
+| purple (BTN) | Arduino A2 |
 
-Use the 5 pins on the side marked **DIN**. The other side (DOUT) is for chaining a second matrix.
+Tape the 5 wires together and tape them down at the console end. A3, A4 and A5 stay free for later.
 
-## 3. LED bar on the 74HC595 chip
+## Switch on and test
 
-This chip lets 3 pins run 8 LEDs. Check the writing on top says **74HC595** (if it says L293D, that's the motor chip, so look for the other one).
-
-Put it across the gap in the middle of the breadboard. With the half-moon notch at the top, pin 1 is top left. Pins go 1 to 8 down the left side, then 9 to 16 up the right side.
-
-```
-          notch
-         +--U--+
-   Q1  1 |     | 16  VCC  -> 5V
-   Q2  2 |     | 15  Q0   -> LED 1
-   Q3  3 |     | 14  DS   -> DATA row
-   Q4  4 |     | 13  OE   -> GND
-   Q5  5 |     | 12  STCP -> D9
-   Q6  6 |     | 11  SHCP -> CLOCK row
-   Q7  7 |     | 10  MR   -> 5V
-  GND  8 |     |  9  Q7'  (nothing)
-         +-----+
-```
-
-| Chip pin | Connect to |
-|---|---|
-| 16 | 5V |
-| 8 | GND |
-| 10 | 5V |
-| 13 | GND |
-| 14 | **DATA row** (shared with the matrix DIN) |
-| 11 | **CLOCK row** (shared with the matrix CLK) |
-| 12 | **D9** |
-| 15 | LED 1 |
-| 1 to 7 | LEDs 2 to 8 |
-| 9 | Nothing |
-
-Each LED: chip pin to the LED's **long leg**, then the **short leg** through a **330 ohm** resistor to GND.
-
-You have 7 green LEDs. The code expects 8, and 7 works fine (the 8th light just won't show). If you only use 7, change `LED_COUNT` to 7 in `Config.h`.
-
-## 4. Buzzer
-
-Use the **passive** buzzer: it has a green circuit board visible underneath. The active one is sealed black on the bottom and can only beep at one pitch, so tunes won't work.
-
-| Buzzer leg | Connect to |
-|---|---|
-| + (longer leg, or marked +) | **D8** |
-| - | GND |
-
-## 5. Servo
-
-| Servo wire | Connect to |
-|---|---|
-| Brown | GND |
-| Red | 5V |
-| Orange | **D12** |
-
-Don't fit the arm yet. The servo setup screen (below) tells you when.
-
-## 6. Rotary encoder (the knob)
-
-| Knob pin | Connect to |
-|---|---|
-| CLK | **D0** |
-| DT | **D1** |
-| SW | Nothing |
-| + | 5V |
-| GND | GND |
-
----
-
-## 7. The controller
-
-All the buttons share **one wire** to A2. Each button goes through a different resistor, so the Arduino can tell them apart by the voltage it reads. That's why the whole controller needs only 5 wires.
-
-### Parts
-- Joystick module
-- 3 push buttons: **A**, **B** and **START**
-- Resistors: **10k** (x2), **5.1k** (x1), **2k** (x1)
-- A mini breadboard and 5 long jumper wires (your rainbow ribbon is ideal)
-
-The Elegoo resistors are on labelled paper strips. If one's loose, the colour bands are:
-
-| Value | Bands |
-|---|---|
-| 2k | red, black, black, brown, brown |
-| 5.1k | green, brown, black, brown, brown |
-| 10k | brown, black, black, red, brown |
-
-### On the mini breadboard
-
-Make two lines along the board: a **5V line** and a **GND line**. Also pick one row as the **BUTTONS line**.
-
-| From | To |
-|---|---|
-| Joystick +5V | 5V line |
-| Joystick GND | GND line |
-| Joystick VRx | X wire (to the console) |
-| Joystick VRy | Y wire (to the console) |
-| Joystick SW | BUTTONS line, directly |
-| 10k resistor | Between the BUTTONS line and the 5V line |
-| Button **A** | One leg to the GND line, the other leg through the **2k** resistor to the BUTTONS line |
-| Button **B** | GND line, then through the **5.1k** resistor to the BUTTONS line |
-| Button **START** | GND line, then through the other **10k** resistor to the BUTTONS line |
-
-Push buttons have 4 legs in two joined pairs. Put each button across the gap in the middle of the mini breadboard and use two legs that are **diagonally opposite**. That way you're always going through the switch.
-
-### The 5-wire cable
-
-| Controller | Console |
-|---|---|
-| 5V line | 5V rail |
-| GND line | GND rail |
-| X wire | **A0** |
-| Y wire | **A1** |
-| BUTTONS line | **A2** |
-
-Tape the cable down where it meets the console, so a tug on the controller doesn't pull wires out of the breadboard.
-
----
-
-## First power-on checklist
-
-1. **Don't touch the joystick** while you plug in the USB. The arcade learns where the stick rests during the first moment.
-2. You should hear the start-up jingle and see **PAUL ARCADE 2.0** on the LCD.
-3. Go to **Settings > Controller test**:
-   - Push the stick right. The dot on the 8x8 should go right and X should be positive. If it's backwards, set `JOY_INVERT_X` to `true` in `Config.h`. Do the same for up and down with `JOY_INVERT_Y`. If up moves the dot sideways, set `JOY_SWAP_XY` to `true`.
-   - Press each button. The LCD shows its reading and name. Roughly: CLICK 0, A 170, B 345, START 512, nothing 1023.
-   - Turn the knob. The number after K should go up one per click.
-   - Hold **B** for a second to leave.
-4. Go to **Settings > Servo setup**. The servo moves to the middle (90). Push the arm on so it points **straight up**. Press A to check dial 0 and dial 10.
-5. Print `needle-dial.svg` at 100% size, or draw a half circle with 0 on the left, 5 straight up and 10 on the right. Poke the servo shaft through the cross and tape a strip of card or a straw to the arm as the needle.
+1. **Don't touch the joystick** while you plug in the USB. It learns where the stick rests.
+2. You hear the start-up tune and see PAUL ARCADE 2.0.
+3. **Settings > Controller test**: push right and the 8x8 dot goes right. Buttons read about CLICK 0, A 170, B 345, START 512, nothing 1023. The knob's K number goes up one per click. Hold B to leave.
+4. **Settings > Servo setup**: fit the arm pointing straight up at 90. Press A to check dial 0 and dial 10.
+5. Print `needle-dial.svg` at 100% and poke the servo shaft through the cross.
 
 ## If something's wrong
 
 | Problem | Fix |
 |---|---|
-| LCD lit but blank, or solid blocks | Turn the contrast potentiometer |
-| LCD shows gibberish | Check the 6 data wires against the table in step 1 |
-| 8x8 picture sideways or upside down | Change `MATRIX_ROTATION` (0 to 3) in `Config.h` |
-| 8x8 picture mirrored | Set `MATRIX_MIRROR` to `true` |
-| 8x8 blank | Check DIN, CS and CLK, that VCC is on 5V, and that you used the DIN side |
-| LEDs random or all on | Check chip pins 10 (5V) and 13 (GND) |
-| LED bar fills from the wrong end | Set `LEDS_REVERSE` to `true` |
-| R4's own LED grid upside down | Set `GRID_UPSIDE_DOWN` to `true` |
-| Needle sweeps 10 to 0 instead of 0 to 10 | Set `SERVO_REVERSE` to `true` |
-| Needle buzzes at the ends | Move `SERVO_MIN_ANGLE` up or `SERVO_MAX_ANGLE` down a little |
-| Board restarts or screens flicker when the servo moves | Power the servo from the breadboard power module (9V battery clip into it), and join its GND to the R4's GND |
+| LCD lit but blank, or solid blocks | Turn the potentiometer |
+| LCD shows gibberish | Check the rainbow: 57f orange to D7, 55f yellow to D6, then green, blue, purple, grey from 50f to 47f into D5 to D2 |
+| 8x8 sideways or upside down | Change `MATRIX_ROTATION` (0 to 3) in `Config.h` |
+| 8x8 mirrored | Set `MATRIX_MIRROR` to true |
+| 8x8 blank | Grey (DIN) in 38b, black (CLK) in 35b, white (CS) in D10, blue on +, purple on − |
+| LEDs random or all on | 40a and 34a to the + rail, 37a to the − rail |
+| LED bar fills from the wrong end | Set `LEDS_REVERSE` to true |
+| One LED never lights | Turn it round (long leg in the row with the green wire) or check its resistor |
+| Stick backwards | `JOY_INVERT_X` / `JOY_INVERT_Y` to true; sideways instead of up: `JOY_SWAP_XY` |
+| Buttons read A about 290, B about 515, START about 680 | The joystick has its own pull-up: set `BTN_LIMIT_A` 404, `BTN_LIMIT_B` 600, `BTN_LIMIT_START` 852 |
+| Needle sweeps 10 to 0 | Set `SERVO_REVERSE` to true |
+| Board restarts when the servo moves | Power the servo from the breadboard power module with the 9V battery, and join its GND to the console − rail |
 | Knob needs 2 clicks per number | Set `ENC_STEPS_PER_CLICK` to 2 |
-| Knob counts backwards | Set `ENC_REVERSE` to `true` |
-| Buttons read A about 290, B about 515, START about 680 | The joystick board has its own pull-up resistor. In `Config.h` set `BTN_LIMIT_A` to 404, `BTN_LIMIT_B` to 600 and `BTN_LIMIT_START` to 852 |
-| A button is recognised as the wrong one | Note the readings in the controller test and set each limit halfway between two buttons |
-| No sound | Check Settings > Sound is ON, and that it's the passive buzzer |
+| Knob counts backwards | Set `ENC_REVERSE` to true |
+| No sound | Settings > Sound ON, and it must be the passive buzzer |
