@@ -30,8 +30,10 @@ The two ribbons have fixed colours, and the steps use them:
 
 - **Console: the long breadboard.** It goes right of the Arduino with **row 60 on the left**, numbers counting down to 1 on the right, a to e on top and f to j at the bottom, just as it lies in the desk photo.
 - **Controller: the short breadboard** clipped onto the long one's right end. Unclip it.
-- **The Arduino stays on the yellow holder.** Pull the LCD out of the holder's small board and keep it for step 3, then take everything else off that small board.
-- Spare for now: the tall breadboard and the 3 mini breadboards.
+- **LCD: the red mini board.** Keep the LCD on it, all 16 pins in one outer column, like your photo. It moves around on its own bundle of 8 wires.
+- **Matrix stand: the green mini board.** The matrix stands on it.
+- **The Arduino stays on the yellow holder.** Take everything off the holder's small board.
+- Spare for now: the tall breadboard and the orange and white mini boards.
 
 ## 2. Power (console)
 
@@ -41,35 +43,44 @@ The two ribbons have fixed colours, and the steps use them:
 | black | Arduino GND | top − rail, left end |
 | black | top − rail at row 3 | bottom − rail at row 3 |
 
-The LCD covers the bottom rails on the left, which is why they're linked on the right.
+The LEDs and the chip use the bottom − rail.
 
-## 3. LCD screen (console)
+## 3. LCD on the red mini board
+
+Mini boards have no numbers. **Row 1 is the end where LCD pin 1 (VSS) sits**, and the rows count along from there to 17. Column **j** is the outer column with the LCD pins. Then come i, h, g, f, the middle gap, and e, d, c, b, a on the far side.
 
 **Parts**
-- LCD: 16 pins in **60j to 45j**, pin 1 (VSS) in 60j. The screen lies flat and hangs over the bottom edge.
-- Potentiometer: legs in **59e, 58e, 57e**. (Legs too wide? Use 60e, 58e, 56e, and put its two wires in 60a and 56a.)
-- 220 Ω resistor from **46e to 46f**, across the middle gap.
+- LCD: all 16 pins in **1j to 16j**, pin 1 (VSS) in 1j. The screen faces the player.
+- Potentiometer: legs in **2a, 3a, 4a**, body hanging over the edge away from the LCD. (Legs wider apart? Use 1a, 3a, 5a and move the two wires to 1e and 5e.)
+- 220 Ω resistor from **15f to 15e**, across the middle gap.
 
-**Wires**
+Rows 1 and 2 become the GND row and the 5V row, because the LCD's own VSS and VDD pins are in them.
+
+**Short wires** (put the first three in before the pot, in case it covers them)
 
 | Colour | From | To |
 |---|---|---|
-| red | 59a | top + rail (pot) |
-| black | 57a | top − rail (pot) |
-| white | 58b | 58h (pot middle leg to LCD V0) |
-| black | 60f | top − rail (VSS) |
-| red | 59f | top + rail (VDD) |
-| orange | 57f | Arduino D7 (RS) |
-| black | 56f | top − rail (RW) |
-| yellow | 55f | Arduino D6 (E) |
-| green | 50f | Arduino D5 |
-| blue | 49f | Arduino D4 |
-| purple | 48f | Arduino D3 |
-| grey | 47f | Arduino D2 |
-| red | 46a | top + rail (backlight) |
-| black | 45f | top − rail (K) |
+| red | 2e | 2f (pot to the 5V row) |
+| white | 3e | 3f (pot middle to V0) |
+| black | 4e | 1f (pot to the GND row) |
+| black | 5g | 1g (RW to GND) |
+| black | 16g | 1h (K to GND) |
+| red | 15c | 2c (backlight to 5V) |
 
-Rows 54 to 51 stay empty. Blank screen or solid blocks: turn the potentiometer.
+**Long wires** (tape them into one bundle; the screen can go anywhere they reach, about 20 cm)
+
+| Colour | From | To |
+|---|---|---|
+| red | console top + rail | 2i |
+| black | console top − rail | 1i |
+| orange | Arduino D7 | 4i (RS) |
+| yellow | Arduino D6 | 6i (E) |
+| green | Arduino D5 | 11i |
+| blue | Arduino D4 | 12i |
+| purple | Arduino D3 | 13i |
+| grey | Arduino D2 | 14i |
+
+Rows 7 to 10 (LCD pins 7 to 10) stay empty. Blank screen or solid blocks: turn the potentiometer.
 
 ## 4. LED bar and its chip (console)
 
@@ -95,7 +106,7 @@ Rows 54 to 51 stay empty. Blank screen or solid blocks: turn the potentiometer.
 | red | 40a | top + rail (chip power) |
 | red | 34a | top + rail (chip MR) |
 | black | 37a | top − rail (chip OE) |
-| black | 33i | bottom − rail near row 30 (chip GND) |
+| black | 33j | bottom − rail (chip GND) |
 | grey | Arduino D11 | 38a: row 38 top is now the **DATA row** |
 | brown | Arduino D13 | 35a: row 35 top is now the **CLOCK row** |
 | yellow | Arduino D9 | 36a (chip latch) |
@@ -123,7 +134,9 @@ Use the **passive** buzzer: underneath, it shows a green circuit board.
 
 ## 6. 8x8 matrix (console)
 
-Keep the ribbon on the **DIN** side, where it is now. The matrix sits above the board, facing you. If the far end of the ribbon is a socket, push a male-to-male jumper into it.
+Keep the ribbon on the **DIN** side, where it is now. If the far end of the ribbon is a socket, push a male-to-male jumper into it.
+
+**Stand:** push the matrix's bent **DOUT-side** pins into the **green mini board**, one pin per row. It stands upright facing you. Those pins only hold it up, so put nothing else in those rows. The green board can sit anywhere the ribbon reaches.
 
 | Ribbon colour | Matrix pin | To |
 |---|---|---|
@@ -219,7 +232,7 @@ Tape the 5 wires together and tape them down at the console end. A3, A4 and A5 s
 | Problem | Fix |
 |---|---|
 | LCD lit but blank, or solid blocks | Turn the potentiometer |
-| LCD shows gibberish | Check the rainbow: 57f orange to D7, 55f yellow to D6, then green, blue, purple, grey from 50f to 47f into D5 to D2 |
+| LCD shows gibberish | Check the rainbow on the red board: orange D7 in 4i, yellow D6 in 6i, then green, blue, purple, grey from D5 to D2 in 11i to 14i |
 | 8x8 sideways or upside down | Change `MATRIX_ROTATION` (0 to 3) in `Config.h` |
 | 8x8 mirrored | Set `MATRIX_MIRROR` to true |
 | 8x8 blank | Grey (DIN) in 38b, black (CLK) in 35b, white (CS) in D10, blue on +, purple on − |

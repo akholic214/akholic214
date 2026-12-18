@@ -114,9 +114,9 @@ code{font-size:.92em;background:var(--card);padding:1px 6px;border-radius:5px;ov
 <section class="band" id="s-boards">
   <div class="wrap">
     <div class="sh"><span class="badge">1</span><h2>Which board is which</h2><span class="cnt" id="cnt-boards"></span></div>
-    <p class="need">Two breadboards do all the work. Everything else stays spare.</p>
+    <p class="need">The long board and the short board hold the wiring. Two mini boards carry the screens so you can move them.</p>
     <div class="cols">
-      <figure class="sheet small"><svg id="desk" viewBox="0 0 900 470" role="img" aria-label="The Arduino stays on the yellow holder. The long breadboard to its right is the console. The short breadboard unclipped from the long one's right end is the controller. The tall breadboard and the three mini breadboards are spare."></svg>
+      <figure class="sheet small"><svg id="desk" viewBox="0 0 900 470" role="img" aria-label="The Arduino stays on the yellow holder. The long breadboard to its right is the console. The short breadboard unclipped from the long one's right end is the controller. The red mini board carries the LCD and the green mini board is the matrix stand. The tall board and the orange and white minis are spare."></svg>
         <figcaption>Laid out like your desk photo. Keep the long board's row 60 at the left, next to the Arduino.</figcaption></figure>
       <div>
         <ol class="list" id="list-boards" style="grid-template-columns:minmax(0,1fr)"></ol>
@@ -189,6 +189,36 @@ function mkBoard(rows, P, x0, top) {
 const CON = mkBoard(63, 13, 70, 150);   // the long board: console
 const CTL = mkBoard(30, 20, 78, 170);   // the short board: controller
 
+// Mini boards: 17 rows, no rails, no printed numbers. Row 1 on the left.
+function mkMini(rows, P, x0, top) {
+  const b = {rows, P, x0, top, mini: true};
+  b.x = r => x0 + (r - 1) * P;
+  const a = top + 1.3 * P;
+  b.y = {a, b: a + P, c: a + 2 * P, d: a + 3 * P, e: a + 4 * P};
+  const f = b.y.e + 2 * P;
+  Object.assign(b.y, {f, g: f + P, h: f + 2 * P, i: f + 3 * P, j: f + 4 * P});
+  b.bottom = b.y.j + 1.3 * P;
+  b.left = x0 - 1.3 * P; b.right = b.x(rows) + 1.3 * P;
+  return b;
+}
+const POD = mkMini(17, 20, 110, 150);   // the red mini board: LCD pod
+
+function drawMini(B, fill) {
+  const P = B.P, W = B.right - B.left;
+  let s = `<rect x="${B.left}" y="${B.top}" width="${W}" height="${B.bottom - B.top}" rx="${P * .5}" fill="${fill}"/>`;
+  s += `<rect x="${B.left + P * .4}" y="${B.y.e + P * .5}" width="${W - P * .8}" height="${P}" rx="${P * .3}" fill="rgba(0,0,0,.2)"/>`;
+  const hs = P * .24;
+  let holes = '';
+  for (let r = 1; r <= B.rows; r++) {
+    const x = B.x(r);
+    for (const c of 'abcdefghij') holes += `M${x - hs} ${B.y[c] - hs}h${hs * 2}v${hs * 2}h${-hs * 2}z`;
+    s += `<text x="${x}" y="${(B.y.e + B.y.f) / 2 + 4}" text-anchor="middle" font-size="11" font-weight="800" fill="rgba(255,255,255,.85)">${r}</text>`;
+  }
+  s += `<path d="${holes}" fill="rgba(0,0,0,.5)"/>`;
+  for (const c of 'abcdefghij') s += `<text x="${B.left - 8}" y="${B.y[c] + 4}" text-anchor="end" font-size="12" font-weight="700" fill="#8b897f">${c}</text>`;
+  return s;
+}
+
 function drawBoard(B, railNames) {
   const P = B.P, W = B.right - B.left;
   let s = `<rect x="${B.left}" y="${B.top}" width="${W}" height="${B.bottom - B.top}" rx="${P * .6}" fill="#f4f3ee" stroke="#d6d4cb" stroke-width="1.5"/>`;
@@ -240,10 +270,11 @@ const r4pt = n => ({x: r4x(R4.indexOf(n)), y: 50, k: 'up'});
 // ===================================================================== off-board modules
 const MODS = {
   matrix: {title: '8x8 matrix (DIN side)', pins: ['VCC','GND','DIN','CS','CLK'], icon: 'matrix'},
-  servo:  {title: 'Servo plug', pins: ['SIG','5V','GND'], labs: ['orange','red','brown'], icon: 'servo'},
+  servo:  {title: 'Servo plug', pins: ['SIG','5V','GND'], labs: ['orange','red','brown'], labCols: ['#fb8c00','#ff6b5e','#b08a74'], icon: 'servo'},
   cable:  {title: 'Long wires from the controller', pins: ['5V','GND','X','Y','BTN'], icon: 'cable'},
   joy:    {title: 'Joystick', pins: ['GND','+5V','VRx','VRy','SW'], icon: 'joy'},
   cable2: {title: 'Long wires to the console', pins: ['5V','GND','X','Y','BTN'], icon: 'cable'},
+  rails:  {title: 'Console', pins: ['+','-'], labs: ['top +','top −'], labCols: ['#ff6b5e','#8fb3ff'], icon: 'none'},
 };
 function modBox(id, x, y) {
   const m = MODS[id], n = m.pins.length, w = (n - 1) * 32 + 56, h = 84;
@@ -257,7 +288,7 @@ function modBox(id, x, y) {
   if (m.icon === 'cable') ['red', 'black', 'green', 'blue', 'purple'].forEach((c, i) => s += `<line x1="${ix - 16}" x2="${ix + 16}" y1="${iy - 10 + i * 5}" y2="${iy - 10 + i * 5}" stroke="${c === 'black' ? '#777' : COL[c]}" stroke-width="3"/>`);
   m.pins.forEach((p, i) => {
     const px = x + 28 + i * 32;
-    s += `<text x="${px}" y="${y + h - 10}" text-anchor="middle" font-size="11.5" font-weight="800" fill="${m.labs ? ['#fb8c00','#ff6b5e','#b08a74'][i] : '#fff'}">${m.labs ? m.labs[i] : p}</text>`;
+    s += `<text x="${px}" y="${y + h - 10}" text-anchor="middle" font-size="11.5" font-weight="800" fill="${m.labCols ? m.labCols[i] : '#fff'}">${m.labs ? m.labs[i] : p}</text>`;
     s += `<rect x="${px - 3}" y="${y + h - 2}" width="6" height="10" fill="#c9a227"/>`;
     pins[p] = {x: px, y: y + h + 8, k: 'up'};
   });
@@ -279,21 +310,23 @@ function drawPart(B, it) {
   const P = B.P;
   let s = '';
   switch (it.kind) {
-    case 'lcd': {
-      const x1 = B.x(63) - P * .2, y1 = B.y.j - P * .6, w = 31.5 * P, h = 14 * P;
+    case 'lcdpod': {
+      const x1 = B.x(1) - 2.8 * P, y1 = B.y.j - P * .6, w = 31.5 * P, h = 14 * P;
       s += `<rect x="${x1}" y="${y1}" width="${w}" height="${h}" rx="5" fill="#2e7d32"/>`;
       s += `<rect x="${x1 + 3 * P}" y="${y1 + 4 * P}" width="${25.5 * P}" height="${7 * P}" rx="3" fill="#102a8a"/><rect x="${x1 + 3.5 * P}" y="${y1 + 4.5 * P}" width="${24.5 * P}" height="${6 * P}" rx="2" fill="#2f6cf0"/>`;
       s += `<text x="${x1 + w / 2}" y="${y1 + 7.2 * P}" text-anchor="middle" font-family="ui-monospace,Menlo,monospace" font-size="${P * 1.5}" fill="#e3edff">PAUL ARCADE 2.0</text>`;
       s += `<text x="${x1 + w / 2}" y="${y1 + 9.4 * P}" text-anchor="middle" font-family="ui-monospace,Menlo,monospace" font-size="${P * 1.5}" fill="#e3edff">MEGA  EDITION</text>`;
-      s += `<rect x="${B.x(60) - P * .5}" y="${B.y.j - P * .5}" width="${16 * P}" height="${P}" fill="#1b1b1b"/>`;
-      for (let r = 60; r >= 45; r--) s += gold(B, `${r}j`);
-      s += `<text x="${B.x(60)}" y="${B.y.j + P * 1.7}" text-anchor="middle" font-size="${P * .9}" font-weight="800" fill="#fff">1</text><text x="${B.x(45)}" y="${B.y.j + P * 1.7}" text-anchor="middle" font-size="${P * .9}" font-weight="800" fill="#fff">16</text>`;
-      s += `<text x="${x1 + w / 2}" y="${y1 + 12.6 * P}" text-anchor="middle" font-size="${P * .95}" font-weight="700" fill="#c8e6c9">LCD lies flat and hangs over the edge</text>`;
+      s += `<rect x="${B.x(1) - P * .5}" y="${B.y.j - P * .5}" width="${16 * P}" height="${P}" fill="#1b1b1b"/>`;
+      for (let r = 1; r <= 16; r++) s += gold(B, `${r}j`);
+      s += `<text x="${B.x(1)}" y="${B.y.j + P * 1.6}" text-anchor="middle" font-size="${P * .7}" font-weight="800" fill="#fff">VSS</text><text x="${B.x(16)}" y="${B.y.j + P * 1.6}" text-anchor="middle" font-size="${P * .7}" font-weight="800" fill="#fff">16</text>`;
+      s += `<text x="${x1 + w / 2}" y="${y1 + 12.6 * P}" text-anchor="middle" font-size="${P * .8}" font-weight="700" fill="#c8e6c9">the screen faces the player</text>`;
       break;
     }
-    case 'pot':
-      s += `<rect x="${B.x(59) - P * .9}" y="${B.y.c - P * 1.1}" width="${3.8 * P}" height="${3.2 * P}" rx="4" fill="#1f5fbf"/><circle cx="${B.x(58)}" cy="${B.y.d - P * .4}" r="${P * 1.05}" fill="#eef1f4"/><line x1="${B.x(58)}" x2="${B.x(58)}" y1="${B.y.d - P * 1.2}" y2="${B.y.d + P * .4}" stroke="#9aa5b1" stroke-width="3"/>`;
-      s += gold(B, '59e') + gold(B, '58e') + gold(B, '57e');
+    case 'potpod':
+      s += `<rect x="${B.x(2) - P * .9}" y="${B.top - P * 2.3}" width="${3.8 * P}" height="${3.2 * P}" rx="4" fill="#1f5fbf"/><circle cx="${B.x(3)}" cy="${B.top - P * .7}" r="${P * 1.05}" fill="#eef1f4"/><line x1="${B.x(3)}" x2="${B.x(3)}" y1="${B.top - P * 1.5}" y2="${B.top + P * .1}" stroke="#9aa5b1" stroke-width="3"/>`;
+      s += gold(B, '2a') + gold(B, '3a') + gold(B, '4a');
+      break;
+    case 'none':
       break;
     case 'chip': {
       const x1 = B.x(40) - P * .6, x2 = B.x(33) + P * .6, y1 = B.y.e - P * .45, y2 = B.y.f + P * .45;
@@ -360,6 +393,7 @@ function wirePath(A, Z, down) {
 // ===================================================================== the steps
 // W = a plain jumper wire. R = a ribbon wire (its colour is fixed).
 const W = (a, b, cn, text, sub) => ({t: 'wire', a, b, cn, text: `<span class="cn">${cap(cn)}</span> wire: ${text}`, sub});
+const L = (a, b, cn, text, sub) => ({t: 'wire', a, b, cn, text: `<span class="cn">${cap(cn)}</span> long wire: ${text}`, sub});
 const R = (a, b, cn, rib, text, sub) => ({t: 'wire', a, b, cn, text: `${rib} <span class="cn">${cn}</span>: ${text}`, sub});
 const LED_A = [31, 28, 25, 22, 19, 16, 13, 10];
 
@@ -368,33 +402,35 @@ const STEPS = [
     items: [
       W('R:5V', 'T+@63', 'red', 'Arduino <b>5V</b> → top <b>+ rail</b> (red line), left end'),
       W('R:GND', 'T-@62', 'black', 'Arduino <b>GND</b> → top <b>− rail</b> (blue line), left end'),
-      W('T-@3', 'B-@3', 'black', 'top <b>− rail</b> → bottom <b>− rail</b>, at row 3 (right end)', 'The LCD will cover the bottom rails on the left, so they get linked on the right.'),
+      W('T-@3', 'B-@3', 'black', 'top <b>− rail</b> → bottom <b>− rail</b>, at row 3 (right end)', 'The LEDs and the chip use the bottom − rail.'),
     ],
     tips: ['Each rail is one long strip. Red line = +, blue line = −.',
            'If a red or blue line has a break halfway along, that rail is split in two. Bridge the break with a short wire of the same kind (red for +, black for −).']},
 
-  {id: 'lcd', title: 'LCD screen', board: 'con', need: 'LCD, 10k potentiometer, 220 Ω resistor and 13 jumper wires.',
+  {id: 'pod', title: 'LCD on the red board', board: 'pod', mod: 'rails', need: 'The LCD on the red mini board, 10k potentiometer, 220 Ω resistor, 6 short wires and 8 long ones.',
     items: [
-      {t: 'part', kind: 'lcd', text: 'LCD: its 16 pins go in <b>60j to 45j</b>, pin 1 (VSS) in <b>60j</b>', sub: 'The screen lies flat, hanging over the bottom edge of the board.'},
-      {t: 'part', kind: 'pot', text: 'Potentiometer: legs in <b>59e, 58e, 57e</b>', sub: 'Legs too wide apart? Use 60e, 58e, 56e and move its two wires to 60a and 56a.'},
-      W('59a', 'T+@59', 'red', '<b>59a</b> → top + rail (pot)'),
-      W('57a', 'T-@57', 'black', '<b>57a</b> → top − rail (pot)'),
-      W('58b', '58h', 'white', '<b>58b</b> → <b>58h</b> (pot middle leg to LCD V0)', 'It jumps over the pot and the middle gap.'),
-      W('60f', 'T-@61', 'black', '<b>60f</b> → top − rail (LCD VSS)'),
-      W('59f', 'T+@58', 'red', '<b>59f</b> → top + rail (LCD VDD)'),
-      W('57f', 'R:D7', 'orange', '<b>57f</b> → Arduino <b>D7</b> (RS)'),
-      W('56f', 'T-@56', 'black', '<b>56f</b> → top − rail (RW)'),
-      W('55f', 'R:D6', 'yellow', '<b>55f</b> → Arduino <b>D6</b> (E)'),
-      W('50f', 'R:D5', 'green', '<b>50f</b> → Arduino <b>D5</b>'),
-      W('49f', 'R:D4', 'blue', '<b>49f</b> → Arduino <b>D4</b>'),
-      W('48f', 'R:D3', 'purple', '<b>48f</b> → Arduino <b>D3</b>'),
-      W('47f', 'R:D2', 'grey', '<b>47f</b> → Arduino <b>D2</b>'),
-      {t: 'res', a: '46e', b: '46f', v: '220', lab: '220 Ω', text: '<b>220 Ω</b> resistor from <b>46e</b> to <b>46f</b>', sub: 'Across the middle gap. It powers the backlight.'},
-      W('46a', 'T+@46', 'red', '<b>46a</b> → top + rail (backlight)'),
-      W('45f', 'T-@44', 'black', '<b>45f</b> → top − rail (K)'),
+      {t: 'part', kind: 'lcdpod', text: 'LCD: all 16 pins in the outer column, <b>1j to 16j</b>, pin 1 (VSS) at row 1', sub: 'Just like your photo. Mini boards have no numbers: row 1 is the end where VSS is. The drawing numbers the rows along the middle gap.'},
+      W('2e', '2f', 'red', '<b>2e</b> → <b>2f</b> (pot to the 5V row)', 'Put these three short wires in before the pot, in case it covers them.'),
+      W('3e', '3f', 'white', '<b>3e</b> → <b>3f</b> (pot middle to V0)'),
+      W('4e', '1f', 'black', '<b>4e</b> → <b>1f</b> (pot to the GND row)'),
+      {t: 'part', kind: 'potpod', text: 'Potentiometer: legs in <b>2a, 3a, 4a</b>', sub: 'Its body hangs over the edge, away from the LCD. Legs wider apart? Use 1a, 3a, 5a and move the two wires to 1e and 5e.'},
+      W('5g', '1g', 'black', '<b>5g</b> → <b>1g</b> (RW to GND)'),
+      W('16g', '1h', 'black', '<b>16g</b> → <b>1h</b> (K to GND)'),
+      {t: 'res', a: '15f', b: '15e', v: '220', lab: '', text: '<b>220 Ω</b> resistor from <b>15f</b> to <b>15e</b>', sub: 'Across the middle gap. It powers the backlight.'},
+      W('15c', '2c', 'red', '<b>15c</b> → <b>2c</b> (backlight to 5V)'),
+      L('M:+', '2i', 'red', 'console <b>top + rail</b> → <b>2i</b>'),
+      L('M:-', '1i', 'black', 'console <b>top − rail</b> → <b>1i</b>'),
+      L('R:D7', '4i', 'orange', 'Arduino <b>D7</b> → <b>4i</b> (RS)'),
+      L('R:D6', '6i', 'yellow', 'Arduino <b>D6</b> → <b>6i</b> (E)'),
+      L('R:D5', '11i', 'green', 'Arduino <b>D5</b> → <b>11i</b>'),
+      L('R:D4', '12i', 'blue', 'Arduino <b>D4</b> → <b>12i</b>'),
+      L('R:D3', '13i', 'purple', 'Arduino <b>D3</b> → <b>13i</b>'),
+      L('R:D2', '14i', 'grey', 'Arduino <b>D2</b> → <b>14i</b>'),
     ],
-    tips: ['Rows 54 to 51 (LCD pins 7 to 10) stay empty.',
-           'The six data wires go orange, yellow, green, blue, purple, grey from left to right, like a rainbow. Easy to check.',
+    tips: ['Rows 1 and 2 become the GND row and the 5V row: the LCD\'s own VSS and VDD pins are in them.',
+           'Rows 7 to 10 (LCD pins 7 to 10) stay empty.',
+           'The six data wires go orange, yellow, green, blue, purple, grey, like a rainbow. Easy to check.',
+           'Tape the 8 long wires into one bundle. The screen can go anywhere they reach, about 20 cm.',
            'Blank screen or solid blocks later on: turn the potentiometer.']},
 
   {id: 'leds', title: 'LED bar and its chip', board: 'con', need: '74HC595 chip, 8 green LEDs (7 is fine), 8 × 330 Ω resistors, 15 jumper wires.',
@@ -403,7 +439,7 @@ const STEPS = [
       W('40a', 'T+@40', 'red', '<b>40a</b> → top + rail (chip power)'),
       W('34a', 'T+@34', 'red', '<b>34a</b> → top + rail (chip MR)'),
       W('37a', 'T-@37', 'black', '<b>37a</b> → top − rail (chip OE)'),
-      W('33i', 'B-@30', 'black', '<b>33i</b> → bottom − rail, near row 30 (chip GND)', 'Just right of the LCD, where the rail is uncovered.'),
+      W('33j', 'B-@33', 'black', '<b>33j</b> → bottom − rail (chip GND)'),
       W('R:D11', '38a', 'grey', 'Arduino <b>D11</b> → <b>38a</b>', 'Row 38 top (a to d) is now the <b>DATA row</b>. Grey, like the matrix\'s DIN wire.'),
       W('R:D13', '35a', 'brown', 'Arduino <b>D13</b> → <b>35a</b>', 'Row 35 top (a to d) is now the <b>CLOCK row</b>.'),
       W('R:D9', '36a', 'yellow', 'Arduino <b>D9</b> → <b>36a</b> (chip latch)'),
@@ -424,8 +460,9 @@ const STEPS = [
     ],
     tips: ['Turn both buzzers over. The passive one shows a green circuit board. The sealed black one can only beep at one pitch.']},
 
-  {id: 'matrix', title: '8x8 matrix', board: 'con', mod: 'matrix', need: 'The matrix with its ribbon already on the DIN side, as in your photo.',
+  {id: 'matrix', title: '8x8 matrix', board: 'con', mod: 'matrix', inset: 'stand', need: 'The matrix with its ribbon on the DIN side, and the green mini board as its stand.',
     items: [
+      {t: 'part', kind: 'none', text: 'Stand: push the matrix\'s bent <b>DOUT-side</b> pins into the <b>green mini board</b>, one pin per row', sub: 'It then stands upright facing you. Those pins only hold it up, so put nothing else in those rows.'},
       R('M:VCC', 'T+@42', 'blue', 'Matrix ribbon', '(VCC) → top + rail'),
       R('M:GND', 'T-@41', 'purple', 'Matrix ribbon', '(GND) → top − rail'),
       R('M:DIN', '38b', 'grey', 'Matrix ribbon', '(DIN) → <b>38b</b> (DATA row)'),
@@ -434,7 +471,7 @@ const STEPS = [
     ],
     tips: ['Keep the ribbon on the side marked <b>DIN</b>, where it is now. The side with the bare pins (DOUT) is for chaining a second matrix.',
            'If the far end of the ribbon is a socket rather than a pin, push a male-to-male jumper into it to reach the board.',
-           'The matrix sits off the board, above it, facing you.']},
+           'The green mini board can sit anywhere the ribbon reaches.']},
 
   {id: 'servo', title: 'Servo', board: 'con', mod: 'servo', need: '3 jumper wires pushed into the servo\'s plug: orange, red, black.',
     items: [
@@ -474,11 +511,11 @@ const STEPS = [
       R('M:joy.VRx', '29a', 'green', 'Joystick ribbon', '(VRx) → <b>29a</b>'),
       R('M:joy.VRy', '27a', 'blue', 'Joystick ribbon', '(VRy) → <b>27a</b>'),
       R('M:joy.SW', 'B-@24', 'purple', 'Joystick ribbon', '(SW) → bottom BTN rail'),
-      W('M:cable2.5V', 'T+@5', 'red', 'long one, 5V: top + rail'),
-      W('M:cable2.GND', 'T-@4', 'black', 'long one, GND: top − rail'),
-      W('M:cable2.X', '29b', 'green', 'long one, X: <b>29b</b>', 'Same colour as the joystick wire next to it.'),
-      W('M:cable2.Y', '27b', 'blue', 'long one, Y: <b>27b</b>'),
-      W('M:cable2.BTN', 'B-@2', 'purple', 'long one, BTN: bottom BTN rail'),
+      L('M:cable2.5V', 'T+@5', 'red', '(5V) → top + rail'),
+      L('M:cable2.GND', 'T-@4', 'black', '(GND) → top − rail'),
+      L('M:cable2.X', '29b', 'green', '(X) → <b>29b</b>', 'Same colour as the joystick wire next to it.'),
+      L('M:cable2.Y', '27b', 'blue', '(Y) → <b>27b</b>'),
+      L('M:cable2.BTN', 'B-@2', 'purple', '(BTN) → bottom BTN rail'),
     ],
     tips: ['<b>On this board the bottom blue rail is NOT ground.</b> It is the BUTTONS line. Stick a bit of tape on it saying BTN.',
            'Each button straddles the middle gap. The rows matter, not which way round it goes.',
@@ -487,36 +524,37 @@ const STEPS = [
 
   {id: 'cable', title: 'Cable to the console', board: 'con', mod: 'cable', need: 'The other ends of the 5 long wires.',
     items: [
-      W('M:5V', 'T+@12', 'red', 'long 5V → console top + rail'),
-      W('M:GND', 'T-@11', 'black', 'long GND → console top − rail'),
-      W('M:X', 'R:A0', 'green', 'long X → Arduino <b>A0</b>'),
-      W('M:Y', 'R:A1', 'blue', 'long Y → Arduino <b>A1</b>'),
-      W('M:BTN', 'R:A2', 'purple', 'long BTN → Arduino <b>A2</b>'),
+      L('M:5V', 'T+@12', 'red', '(5V) → console top + rail'),
+      L('M:GND', 'T-@11', 'black', '(GND) → console top − rail'),
+      L('M:X', 'R:A0', 'green', '(X) → Arduino <b>A0</b>'),
+      L('M:Y', 'R:A1', 'blue', '(Y) → Arduino <b>A1</b>'),
+      L('M:BTN', 'R:A2', 'purple', '(BTN) → Arduino <b>A2</b>'),
     ],
     tips: ['Tape the 5 wires together and tape them down at the console end, so a tug can\'t pull them out.',
            'A3, A4 and A5 stay free for later.']},
 ];
 
 const PREP = [
-  {id: 'boards-0', text: 'Pull the LCD out of the small board on the yellow holder and put it aside', sub: 'It moves to the long board in step 3.'},
-  {id: 'boards-1', text: 'Take everything else off that small board (old wires, LEDs, button, resistors, buzzer)', sub: 'The Arduino stays on the holder. The small board stays empty for now.'},
+  {id: 'boards-0', text: 'Keep the LCD on the red mini board, all 16 pins in one outer column', sub: 'Just like your photo. Step 3 wires it up.'},
+  {id: 'boards-1', text: 'Take everything off the small board on the yellow holder (old wires, LEDs, button, resistors, buzzer)', sub: 'The Arduino stays on the holder. That small board stays empty for now.'},
   {id: 'boards-2', text: 'Unclip the short board from the right end of the long board', sub: 'That short board becomes the controller.'},
   {id: 'boards-3', text: 'Put the long board right of the Arduino, with row 60 at the left', sub: 'Just how it lies in your photo: numbers count down to 1 at the right, a to e on top, f to j at the bottom.'},
+  {id: 'boards-4', text: 'Put the green mini board aside for the matrix stand', sub: 'Step 7 uses it.'},
 ];
 
 // ===================================================================== building one step's drawing
 function sceneFor(si) {
   const st = STEPS[si];
-  const isCon = st.board === 'con';
-  const B = isCon ? CON : CTL;
-  const width = isCon ? 950 : 760;
-  const height = isCon ? 532 : 580;
+  const kind = st.board;
+  const B = kind === 'con' ? CON : kind === 'ctl' ? CTL : POD;
+  const width = kind === 'con' ? 950 : 760;
+  const height = kind === 'con' ? 420 : kind === 'ctl' ? 580 : 680;
   const mods = {};
   let modSvg = '';
   const modIds = st.mods || (st.mod ? [st.mod] : []);
   modIds.forEach((id, i) => {
     const m = MODS[id], w = (m.pins.length - 1) * 32 + 56;
-    const x = isCon ? width - w - 14 : (i === 0 ? 30 : width - w - 20);
+    const x = kind === 'ctl' ? (i === 0 ? 30 : width - w - 20) : width - w - 14;
     const box = modBox(id, x, 14);
     mods[id] = box.pins;
     modSvg += box.s;
@@ -553,21 +591,46 @@ function sceneFor(si) {
       layers[it.t] += `<g class="it${mine ? '' : ' old'}" data-w="${mine ? id : ''}">${g}</g>`;
     });
   });
-  let s = drawBoard(B, isCon ? null : {Tm: 'GND', Tp: '5V', Bm: 'BTN', Bp: '5V'});
-  if (isCon) s += drawR4(used);
+  let s = kind === 'pod' ? drawMini(B, '#d8322f') : drawBoard(B, kind === 'ctl' ? {Tm: 'GND', Tp: '5V', Bm: 'BTN', Bp: '5V'} : null);
+  if (kind !== 'ctl') s += drawR4(used);
   s += modSvg;
-  if (!isCon) s += `<text x="${B.left}" y="${B.bottom + 26}" font-size="14" font-weight="700" fill="#555">The short board, same way round as the long one: row 30 on the left.</text>`;
+  if (kind === 'ctl') s += `<text x="${B.left}" y="${B.bottom + 26}" font-size="14" font-weight="700" fill="#555">The short board, same way round as the long one: row 30 on the left.</text>`;
+  if (kind === 'pod') s += `<text x="${B.left}" y="${height - 12}" font-size="14" font-weight="700" fill="#555">The red mini board. Row 1 is the VSS end. The numbers in the middle gap are for counting.</text>`;
   s += layers.part + layers.res + layers.wire;
   return `<svg viewBox="0 0 ${width} ${height}" role="img" aria-label="${st.title}: breadboard top view with this step's parts and wires highlighted">${s}</svg>`;
 }
 
+// The matrix standing on the green mini board (front view)
+const SMILE = [0x3C,0x42,0xA5,0x81,0xA5,0x99,0x42,0x3C];
+function standSvg() {
+  let s = `<line x1="20" y1="206" x2="400" y2="206" stroke="#c9c6bb" stroke-width="2"/>`;
+  s += `<rect x="96" y="172" width="230" height="34" rx="6" fill="#2e8b57"/><text x="211" y="194" text-anchor="middle" font-size="13" font-weight="800" fill="#e8f5e9">green mini board</text>`;
+  for (let i = 0; i < 5; i++) s += `<line x1="${176 + i * 17.5}" y1="150" x2="${176 + i * 17.5}" y2="178" stroke="#c9a227" stroke-width="3"/>`;
+  s += `<rect x="141" y="22" width="140" height="132" rx="5" fill="#161616"/>`;
+  for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) s += `<circle cx="${153 + c * 16.5}" cy="${34 + r * 15.5}" r="5.6" fill="${SMILE[r] & (0x80 >> c) ? '#ff4a3d' : '#4a1414'}"/>`;
+  ['blue', 'purple', 'grey', 'white', 'black'].forEach((c, i) => s += `<path d="M${176 + i * 17.5} 22 C${176 + i * 17.5} 0 ${330 + i * 6} 20 ${360 + i * 6} 10" fill="none" stroke="${c === 'white' ? '#5a5a5a' : '#fff'}" stroke-width="6"/><path d="M${176 + i * 17.5} 22 C${176 + i * 17.5} 0 ${330 + i * 6} 20 ${360 + i * 6} 10" fill="none" stroke="${COL[c]}" stroke-width="3.5"/>`);
+  s += `<text x="300" y="60" font-size="13" font-weight="800" fill="#333">ribbon (DIN side)</text><text x="300" y="76" font-size="13" fill="#555">to the console</text>`;
+  s += `<text x="30" y="150" font-size="13" font-weight="800" fill="#333">bent DOUT pins</text><text x="30" y="166" font-size="13" fill="#555">into the mini board</text>`;
+  return `<figure class="sheet small" style="margin-top:16px"><svg viewBox="0 0 420 220" role="img" aria-label="Front view: the matrix stands upright on its bent DOUT pins in the green mini board, with its ribbon coming out of the top.">${s}</svg><figcaption>Front view: the matrix stands on its own spare pins.</figcaption></figure>`;
+}
+const INSETS = {stand: standSvg()};
+
 // ===================================================================== desk overview
 function deskSvg() {
   let s = '';
-  s += `<g opacity=".45"><rect x="430" y="18" width="70" height="230" rx="6" fill="#f4f3ee" stroke="#cfcdc4"/><rect x="520" y="160" width="62" height="88" rx="5" fill="#2e8b57"/><rect x="592" y="160" width="62" height="88" rx="5" fill="#f39c12"/><rect x="664" y="160" width="62" height="88" rx="5" fill="#f4f3ee" stroke="#cfcdc4"/></g>`;
-  s += `<text x="580" y="60" font-size="18" font-weight="800" fill="#8a8a8a">Spare for now</text><text x="580" y="84" font-size="14" fill="#8a8a8a">the tall board and the 3 minis</text>`;
-  s += `<rect x="20" y="230" width="200" height="220" rx="8" fill="#f4b400"/><rect x="40" y="244" width="160" height="104" rx="8" fill="#00878f"/><text x="120" y="302" text-anchor="middle" font-size="16" font-weight="800" fill="#fff">Arduino</text>`;
-  s += `<rect x="40" y="356" width="160" height="80" rx="5" fill="#f4f3ee" stroke="#cfcdc4"/><text x="120" y="392" text-anchor="middle" font-size="13" font-weight="800" fill="#555">small board:</text><text x="120" y="410" text-anchor="middle" font-size="13" font-weight="800" fill="#555">clear it</text>`;
+  // LCD pod
+  s += `<rect x="40" y="30" width="190" height="50" rx="5" fill="#d8322f"/><rect x="20" y="80" width="230" height="100" rx="5" fill="#2e7d32"/><rect x="42" y="104" width="186" height="52" rx="3" fill="#2f6cf0"/>`;
+  s += `<text x="135" y="210" text-anchor="middle" font-size="18" font-weight="800" fill="#d8322f">LCD on the red mini</text>`;
+  // matrix stand
+  s += `<rect x="300" y="128" width="120" height="30" rx="5" fill="#2e8b57"/><rect x="322" y="40" width="76" height="88" rx="4" fill="#161616"/>`;
+  for (let r = 0; r < 6; r++) for (let c = 0; c < 5; c++) s += `<circle cx="${334 + c * 13}" cy="${54 + r * 12.5}" r="3.6" fill="#ff4a3d"/>`;
+  s += `<text x="360" y="186" text-anchor="middle" font-size="16" font-weight="800" fill="#2e8b57">Matrix on the</text><text x="360" y="206" text-anchor="middle" font-size="16" font-weight="800" fill="#2e8b57">green mini</text>`;
+  // spares
+  s += `<g opacity=".45"><rect x="480" y="30" width="44" height="170" rx="5" fill="#f4f3ee" stroke="#cfcdc4"/><rect x="540" y="60" width="56" height="80" rx="5" fill="#f39c12"/><rect x="608" y="60" width="56" height="80" rx="5" fill="#f4f3ee" stroke="#cfcdc4"/></g>`;
+  s += `<text x="690" y="96" font-size="18" font-weight="800" fill="#8a8a8a">Spare</text><text x="690" y="118" font-size="13" fill="#8a8a8a">tall board, orange</text><text x="690" y="136" font-size="13" fill="#8a8a8a">and white minis</text>`;
+  // Arduino, console, controller
+  s += `<rect x="20" y="240" width="200" height="210" rx="8" fill="#f4b400"/><rect x="40" y="254" width="160" height="100" rx="8" fill="#00878f"/><text x="120" y="310" text-anchor="middle" font-size="16" font-weight="800" fill="#fff">Arduino</text>`;
+  s += `<rect x="40" y="362" width="160" height="76" rx="5" fill="#f4f3ee" stroke="#cfcdc4"/><text x="120" y="396" text-anchor="middle" font-size="13" font-weight="800" fill="#555">small board:</text><text x="120" y="414" text-anchor="middle" font-size="13" font-weight="800" fill="#555">clear it</text>`;
   s += `<rect x="240" y="300" width="470" height="110" rx="8" fill="#f4f3ee" stroke="#00787d" stroke-width="4"/>`;
   s += `<text x="475" y="352" text-anchor="middle" font-size="22" font-weight="800" fill="#00787d">CONSOLE</text><text x="475" y="376" text-anchor="middle" font-size="14" font-weight="700" fill="#00787d">the long board</text>`;
   s += `<text x="256" y="322" font-size="13" font-weight="800" fill="#777">60</text><text x="690" y="322" font-size="13" font-weight="800" fill="#777">1</text>`;
@@ -590,7 +653,7 @@ const ON = [
 ];
 const FIXES = [
   ['LCD lit but blank, or solid blocks', 'Turn the potentiometer.'],
-  ['LCD shows gibberish', 'Check the rainbow: 57f orange to D7, 55f yellow to D6, then green, blue, purple, grey from 50f to 47f into D5 to D2.'],
+  ['LCD shows gibberish', 'Check the rainbow on the red board: orange D7 in 4i, yellow D6 in 6i, then green, blue, purple, grey from D5 to D2 in 11i to 14i.'],
   ['8x8 picture sideways or upside down', 'Change <code>MATRIX_ROTATION</code> (0 to 3) in Config.h.'],
   ['8x8 picture mirrored', 'Set <code>MATRIX_MIRROR</code> to true.'],
   ['8x8 blank', 'Check grey (DIN) in 38b, black (CLK) in 35b, white (CS) in D10, blue on + and purple on −.'],
@@ -607,7 +670,7 @@ const FIXES = [
 ];
 
 // ===================================================================== state and page
-const KEY = 'paulArcadeWiring3';
+const KEY = 'paulArcadeWiring4';
 let state = {done: {}};
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} };
 const groups = {};
@@ -637,9 +700,9 @@ function render() {
     html += `<section class="band sec${si % 2 ? ' alt' : ''}" id="s-${st.id}"><div class="wrap">
       <div class="sh"><span class="badge">${si + 2}</span><h2>${st.title}</h2><span class="cnt" id="cnt-${st.id}"></span></div>
       <p class="need"><b>You need:</b> ${st.need}</p>
-      <figure class="sheet"><div class="scroll">${sceneFor(si)}</div><figcaption>${st.board === 'con' ? 'The long board (console). Faded parts are from earlier steps.' : 'The short board (controller).'} Tap a line below to light up that part or wire.</figcaption></figure>
+      <figure class="sheet"><div class="scroll">${sceneFor(si)}</div><figcaption>${{con: 'The long board (console). Faded parts are from earlier steps.', ctl: 'The short board (controller).', pod: 'The red mini board with the LCD.'}[st.board]} Tap a line below to light up that part or wire.</figcaption></figure>
       <ul class="how"><li><b>Coloured lines</b> are wires, in the colour to use</li><li><b>Blue striped</b> bits are resistors</li><li><b>Gold squares</b> are where a part's legs go</li></ul>
-      <div class="cols"><ol class="list">${list}</ol><ul class="tips">${st.tips.map(t => `<li>${t}</li>`).join('')}</ul></div>
+      <div class="cols"><ol class="list">${list}</ol><div><ul class="tips">${st.tips.map(t => `<li>${t}</li>`).join('')}</ul>${st.inset ? INSETS[st.inset] : ''}</div></div>
     </div></section>`;
   });
   links += `<a href="#s-on">Switch on</a>`;
