@@ -2,6 +2,8 @@
 
 No soldering, no extra parts. Everything here is in the Elegoo kit or already on your desk.
 
+**There's a visual version of this guide:** open `wiring-guide.html` in a browser. It has a drawing for every step and a checklist you tick as you go.
+
 ## The big picture
 
 There are two boards:
@@ -24,16 +26,22 @@ Every pin on the R4 is used, and three are left free for later:
 | D8 | Buzzer + |
 | D9 | 74HC595 pin 12 |
 | D10 | 8x8 matrix CS |
-| D11 | 8x8 matrix DIN **and** 74HC595 pin 14 |
+| D11 | DATA row (then 8x8 matrix DIN **and** 74HC595 pin 14) |
 | D12 | Servo orange wire |
-| D13 | 8x8 matrix CLK **and** 74HC595 pin 11 |
+| D13 | CLOCK row (then 8x8 matrix CLK **and** 74HC595 pin 11) |
 | A0 | Controller: joystick VRx |
 | A1 | Controller: joystick VRy |
 | A2 | Controller: buttons wire |
 | A3, A4, A5 | Free (IR receiver and motion sensor later) |
 | 5V, GND | Breadboard power rails |
 
-D11 and D13 really do go to two places each. The matrix and the LED chip share those two wires, and each has its own "select" pin (D10 and D9), so they never get mixed up.
+D11 and D13 each go to two places. Two jumper wires won't fit in one R4 socket, so use a shared row:
+
+- Pick an empty row of 5 holes on the breadboard and call it **DATA**. Run a wire from **D11** to it.
+- Pick another empty row and call it **CLOCK**. Run a wire from **D13** to it.
+- The matrix and the LED chip then both plug into those rows. A bit of tape labelling them helps.
+
+Each part also has its own "select" pin (D10 and D9), so they never get mixed up.
 
 Before you start: unplug the USB cable while you're wiring, and run a red wire from **5V** and a black wire from **GND** on the R4 to the long + and - rails of your main breadboard. "5V" and "GND" below mean those rails.
 
@@ -67,9 +75,11 @@ The potentiometer sets the contrast. If the screen shows nothing or a row of sol
 |---|---|
 | VCC | 5V |
 | GND | GND |
-| DIN | **D11** |
+| DIN | **DATA row** (from D11) |
 | CS | **D10** |
-| CLK | **D13** |
+| CLK | **CLOCK row** (from D13) |
+
+Use the 5 pins on the side marked **DIN**. The other side (DOUT) is for chaining a second matrix.
 
 ## 3. LED bar on the 74HC595 chip
 
@@ -82,10 +92,10 @@ Put it across the gap in the middle of the breadboard. With the half-moon notch 
          +--U--+
    Q1  1 |     | 16  VCC  -> 5V
    Q2  2 |     | 15  Q0   -> LED 1
-   Q3  3 |     | 14  DS   -> D11
+   Q3  3 |     | 14  DS   -> DATA row
    Q4  4 |     | 13  OE   -> GND
    Q5  5 |     | 12  STCP -> D9
-   Q6  6 |     | 11  SHCP -> D13
+   Q6  6 |     | 11  SHCP -> CLOCK row
    Q7  7 |     | 10  MR   -> 5V
   GND  8 |     |  9  Q7'  (nothing)
          +-----+
@@ -97,8 +107,8 @@ Put it across the gap in the middle of the breadboard. With the half-moon notch 
 | 8 | GND |
 | 10 | 5V |
 | 13 | GND |
-| 14 | **D11** (same wire as the matrix DIN) |
-| 11 | **D13** (same wire as the matrix CLK) |
+| 14 | **DATA row** (shared with the matrix DIN) |
+| 11 | **CLOCK row** (shared with the matrix CLK) |
 | 12 | **D9** |
 | 15 | LED 1 |
 | 1 to 7 | LEDs 2 to 8 |
@@ -209,7 +219,7 @@ Tape the cable down where it meets the console, so a tug on the controller doesn
 | LCD shows gibberish | Check the 6 data wires against the table in step 1 |
 | 8x8 picture sideways or upside down | Change `MATRIX_ROTATION` (0 to 3) in `Config.h` |
 | 8x8 picture mirrored | Set `MATRIX_MIRROR` to `true` |
-| 8x8 blank | Check DIN, CS and CLK, and that VCC is on 5V |
+| 8x8 blank | Check DIN, CS and CLK, that VCC is on 5V, and that you used the DIN side |
 | LEDs random or all on | Check chip pins 10 (5V) and 13 (GND) |
 | LED bar fills from the wrong end | Set `LEDS_REVERSE` to `true` |
 | R4's own LED grid upside down | Set `GRID_UPSIDE_DOWN` to `true` |

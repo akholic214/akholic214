@@ -47,7 +47,7 @@ The two libraries it uses, LiquidCrystal and Servo, come with the IDE. If it com
 
 ## Wiring
 
-See [WIRING.md](WIRING.md). It covers every connection, the 5-wire controller, a first power-on checklist and fixes for anything that looks backwards.
+Open `wiring-guide.html` in a browser for the visual, step-by-step version with a drawing for every step and a checklist. [WIRING.md](WIRING.md) has the same connections as text, plus a first power-on checklist and fixes for anything that looks backwards.
 
 ## Printable dial
 
