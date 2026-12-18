@@ -123,9 +123,13 @@ Only 7 LEDs? Leave out LED 8 and set `LED_COUNT` to 7 in `Config.h`.
 
 ## 5. Buzzer (console)
 
-Use the **passive** buzzer: underneath, it shows a green circuit board.
+Use a **passive** buzzer. Your Murata piezo buzzers have no + or −, so either way round works.
 
-- Buzzer + leg in **24d**, − leg in **21d** (if the legs are closer, use 22d and move its wire to 22a).
+Not sure a buzzer is passive? Touch its legs to the Arduino's 5V and GND for a second, then swap them round. A tiny click both ways means passive: use it. A loud, steady beep means active: it can only play one note.
+
+Use the small 12 mm one here. The big 22 mm one (PKM22EPP-40) is passive too, but it would cover a lot of holes.
+
+- Buzzer: one leg in **24d**, the other in **21d** (legs closer together? use 22d, and put the black wire in 22a).
 
 | Colour | From | To |
 |---|---|---|
@@ -245,4 +249,4 @@ Tape the 5 wires together and tape them down at the console end. A3, A4 and A5 s
 | Board restarts when the servo moves | Power the servo from the breadboard power module with the 9V battery, and join its GND to the console − rail |
 | Knob needs 2 clicks per number | Set `ENC_STEPS_PER_CLICK` to 2 |
 | Knob counts backwards | Set `ENC_REVERSE` to true |
-| No sound | Settings > Sound ON, and it must be the passive buzzer |
+| No sound | Settings > Sound ON, and it must be a passive buzzer (the click test in step 5) |

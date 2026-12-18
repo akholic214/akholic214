@@ -343,7 +343,7 @@ function drawPart(B, it) {
     }
     case 'buzzer': {
       const cx = (B.x(24) + B.x(21)) / 2, cy = B.y.d;
-      s += `<circle cx="${cx}" cy="${cy}" r="${2.36 * P}" fill="#151515"/><circle cx="${cx}" cy="${cy}" r="${P * .45}" fill="#333"/><text x="${B.x(24)}" y="${cy - P * .9}" text-anchor="middle" font-size="${P * 1.1}" font-weight="800" fill="#fff">+</text>`;
+      s += `<circle cx="${cx}" cy="${cy}" r="${2.36 * P}" fill="#151515"/><circle cx="${cx}" cy="${cy}" r="${P * .45}" fill="#333"/>`;
       break;
     }
     case 'encoder': {
@@ -452,13 +452,14 @@ const STEPS = [
            'Short green wires from your box of cut wires are ideal for the chip-to-LED links. Any colour works if you run out of green.',
            'Only 7 LEDs? Skip LED 8 and set <code>LED_COUNT</code> to 7 in Config.h.']},
 
-  {id: 'buzzer', title: 'Buzzer', board: 'con', need: 'The passive buzzer (green board underneath) and 2 jumper wires.',
+  {id: 'buzzer', title: 'Buzzer', board: 'con', need: 'The small passive buzzer and 2 jumper wires.',
     items: [
-      {t: 'part', kind: 'buzzer', text: 'Buzzer: <b>+</b> leg in <b>24d</b>, <b>−</b> leg in <b>21d</b>', sub: 'If the legs are closer, use 22d for the − leg and 22a for its wire.'},
+      {t: 'part', kind: 'buzzer', text: 'Buzzer: one leg in <b>24d</b>, the other in <b>21d</b>', sub: 'Your Murata piezo buzzers have no + or −, so either way round works. Legs closer together? Use 22d, and put the black wire in 22a.'},
       W('R:D8', '24a', 'green', 'Arduino <b>D8</b> → <b>24a</b>'),
       W('21a', 'T-@21', 'black', '<b>21a</b> → top − rail'),
     ],
-    tips: ['Turn both buzzers over. The passive one shows a green circuit board. The sealed black one can only beep at one pitch.']},
+    tips: ['Not sure a buzzer is passive? Touch its legs to the Arduino\'s 5V and GND for a second, then swap them round. A tiny click both ways means passive: use it. A loud, steady beep means active: it can only play one note.',
+           'Use the small 12 mm buzzer here. The big 22 mm one (PKM22EPP-40) is passive too, but it would cover a lot of holes.']},
 
   {id: 'matrix', title: '8x8 matrix', board: 'con', mod: 'matrix', inset: 'stand', need: 'The matrix with its ribbon on the DIN side, and the green mini board as its stand.',
     items: [
@@ -666,7 +667,7 @@ const FIXES = [
   ['Board restarts when the servo moves', 'Power the servo from the breadboard power module with the 9V battery, and join its GND to the console − rail.'],
   ['Knob needs 2 clicks per number', 'Set <code>ENC_STEPS_PER_CLICK</code> to 2.'],
   ['Knob counts backwards', 'Set <code>ENC_REVERSE</code> to true.'],
-  ['No sound', 'Settings > Sound must be ON, and it must be the passive buzzer.'],
+  ['No sound', 'Settings > Sound must be ON, and it must be a passive buzzer (the click test in step 5).'],
 ];
 
 // ===================================================================== state and page
