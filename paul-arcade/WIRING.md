@@ -176,37 +176,48 @@ The knob's pins are bent at 90°, so it stands upright in the board, knob facing
 
 ## 9. Controller (the short board)
 
-Same way round as the long board: row 30 on the left.
+Same way round as the long board: row 30 on the left. This board's rails run the other way round from the long board's (red + on the outside at the top), so go by the red and blue lines.
 
 **On this board the bottom blue rail is NOT ground. It's the BUTTONS line.** Put tape on it saying BTN.
 
 **Parts**
-- Button A across the gap: legs in 22e, 22f, 20e, 20f
-- Button B: 15e, 15f, 13e, 13f
-- Button START: 8e, 8f, 6e, 6f
-- 2k resistor: 20j → bottom BTN rail
-- 5.1k resistor: 13j → bottom BTN rail
-- 10k resistor: 6j → bottom BTN rail
-- The other 10k: between the two bottom rails near row 3 (one leg in each)
+- Joystick: lay it flat on the left end, rows 30 to 19, its bent pins pointing at row a. Tape or Blu Tack it down so it can't slide.
+- Button A across the gap: legs in 15e, 15f, 13e, 13f
+- Button B: 10e, 10f, 8e, 8f
+- Button START: 5e, 5f, 3e, 3f
+- 2k resistor: 13j → bottom BTN rail (its far leg hops over the red rail into the blue one)
+- 5.1k resistor: 8j → bottom BTN rail
+- 10k resistor: 3j → bottom BTN rail
+- The other 10k: between the two bottom rails at the right end (one leg in each)
 
-**Wires**
+**Joystick wires** (your 5 female-to-male wires: female end onto the pin, male end into the board)
+
+| Colour | Joystick pin | To |
+|---|---|---|
+| orange | GND | top − rail |
+| yellow | +5V | top + rail |
+| green | VRx | 18a |
+| blue | VRy | 17a |
+| purple | SW | bottom BTN rail, just right of the joystick |
+
+**Short wires**
 
 | Colour | From | To |
 |---|---|---|
-| black | 22a | top − rail (A) |
-| black | 15a | top − rail (B) |
-| black | 8a | top − rail (START) |
+| black | 15a | top − rail (A) |
+| black | 10a | top − rail (B) |
+| black | 5a | top − rail (START) |
 | red | top + rail at row 1 | bottom + rail at row 1 |
-| joystick orange | GND | top − rail |
-| joystick yellow | +5V | top + rail |
-| joystick green | VRx | 29a |
-| joystick blue | VRy | 27a |
-| joystick purple | SW | bottom BTN rail |
-| long red | | top + rail |
-| long black | | top − rail |
-| long green (X) | | 29b |
-| long blue (Y) | | 27b |
-| long purple (BTN) | | bottom BTN rail |
+
+**Long wires** (one end here, the other in step 10)
+
+| Colour | Here |
+|---|---|
+| red (5V) | top + rail |
+| black (GND) | top − rail |
+| green (X) | 18b |
+| blue (Y) | 17b |
+| purple (BTN) | bottom BTN rail |
 
 ## 10. Cable to the console
 

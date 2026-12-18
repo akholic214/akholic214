@@ -174,20 +174,22 @@ const RIBBONS = [
 
 // ===================================================================== breadboards
 // Rows are numbered like your boards: the highest number on the left, 1 on the right.
-function mkBoard(rows, P, x0, top) {
-  const b = {rows, P, x0, top};
+function mkBoard(rows, P, x0, top, plusOutside) {
+  const b = {rows, P, x0, top, plusOutside: !!plusOutside};
   b.x = r => x0 + (rows - r) * P;
   const a = top + 4.2 * P;
-  b.y = {Tm: top + 1.2 * P, Tp: top + 2.3 * P, a, b: a + P, c: a + 2 * P, d: a + 3 * P, e: a + 4 * P};
+  b.y = {a, b: a + P, c: a + 2 * P, d: a + 3 * P, e: a + 4 * P};
   const f = b.y.e + 2 * P;
   Object.assign(b.y, {f, g: f + P, h: f + 2 * P, i: f + 3 * P, j: f + 4 * P});
-  b.y.Bm = b.y.j + 2 * P; b.y.Bp = b.y.Bm + 1.1 * P;
-  b.bottom = b.y.Bp + 1.3 * P;
+  const tOut = top + 1.2 * P, tIn = top + 2.3 * P, bIn = b.y.j + 2 * P, bOut = bIn + 1.1 * P;
+  if (plusOutside) { b.y.Tp = tOut; b.y.Tm = tIn; b.y.Bp = bIn; b.y.Bm = bOut; }
+  else { b.y.Tm = tOut; b.y.Tp = tIn; b.y.Bm = bIn; b.y.Bp = bOut; }
+  b.bottom = bOut + 1.3 * P;
   b.left = x0 - 1.6 * P; b.right = b.x(1) + 1.6 * P;
   return b;
 }
 const CON = mkBoard(63, 13, 70, 150);   // the long board: console
-const CTL = mkBoard(30, 20, 78, 170);   // the short board: controller
+const CTL = mkBoard(30, 20, 78, 170, true);   // the short board: controller (red + on the outside at the top)
 
 // Mini boards: 17 rows, no rails, no printed numbers. Row 1 on the left.
 function mkMini(rows, P, x0, top) {
@@ -224,7 +226,13 @@ function drawBoard(B, railNames) {
   let s = `<rect x="${B.left}" y="${B.top}" width="${W}" height="${B.bottom - B.top}" rx="${P * .6}" fill="#f4f3ee" stroke="#d6d4cb" stroke-width="1.5"/>`;
   s += `<rect x="${B.left}" y="${B.y.e + P * .5}" width="${W}" height="${P}" fill="#e3e1d8"/>`;
   const ln = (y, c) => `<line x1="${B.left + P}" x2="${B.right - P}" y1="${y}" y2="${y}" stroke="${c}" stroke-width="1.8"/>`;
-  s += ln(B.y.Tm - P * .55, RAIL_BLUE) + ln(B.y.Tp + P * .55, COL.red) + ln(B.y.Bm - P * .55, RAIL_BLUE) + ln(B.y.Bp + P * .55, COL.red);
+  // each rail's line sits on the side away from the middle of the board
+  const topOuter = Math.min(B.y.Tm, B.y.Tp), botInner = Math.min(B.y.Bm, B.y.Bp);
+  for (const [k, c] of [['Tm', RAIL_BLUE], ['Tp', COL.red], ['Bm', RAIL_BLUE], ['Bp', COL.red]]) {
+    const y = B.y[k], top = k[0] === 'T';
+    const above = top ? y === topOuter : y === botInner;
+    s += ln(y + (above ? -P * .55 : P * .55), c);
+  }
   const hs = P * .28;
   let holes = '';
   for (let r = B.rows; r >= 1; r--) {
@@ -330,6 +338,17 @@ function drawPart(B, it) {
       s += gold(B, '2e') + gold(B, '4e') + gold(B, '3g');
       break;
     }
+    case 'joyboard': {
+      const x1 = B.x(30) - P * .6, x2 = B.x(19) + P * .4, y1 = B.y.b + P * .7, y2 = B.bottom + P * .3;
+      s += `<rect x="${x1}" y="${y1}" width="${x2 - x1}" height="${y2 - y1}" rx="6" fill="#151515" opacity=".95"/>`;
+      s += `<circle cx="${(x1 + x2) / 2}" cy="${(y1 + y2) / 2 + P * .6}" r="${P * 3.3}" fill="#2a2a2a" stroke="#000" stroke-width="3"/><circle cx="${(x1 + x2) / 2}" cy="${(y1 + y2) / 2 + P * .6}" r="${P * 2.2}" fill="#1d1d1d"/>`;
+      for (const [name, r] of Object.entries(JOY_ROWS)) {
+        s += `<line x1="${B.x(r)}" x2="${B.x(r)}" y1="${y1}" y2="${B.y.a}" stroke="#c9a227" stroke-width="3"/>`;
+        s += `<text transform="translate(${B.x(r) + P * .2} ${y1 + P * .3}) rotate(90)" font-size="${P * .55}" font-weight="800" fill="#fff">${name}</text>`;
+      }
+      s += `<text x="${(x1 + x2) / 2}" y="${y2 - P * .5}" text-anchor="middle" font-size="${P * .6}" font-weight="700" fill="#bbb">lying flat, taped down</text>`;
+      break;
+    }
     case 'none':
       break;
     case 'chip': {
@@ -400,6 +419,7 @@ const W = (a, b, cn, text, sub) => ({t: 'wire', a, b, cn, text: `<span class="cn
 const L = (a, b, cn, text, sub) => ({t: 'wire', a, b, cn, text: `<span class="cn">${cap(cn)}</span> long wire: ${text}`, sub});
 const R = (a, b, cn, rib, text, sub) => ({t: 'wire', a, b, cn, text: `${rib} <span class="cn">${cn}</span>: ${text}`, sub});
 const LED_A = [31, 28, 25, 22, 19, 16, 13, 10];
+const JOY_ROWS = {SW: 27, VRy: 26, VRx: 25, '+5V': 24, GND: 23};   // where the joystick's bent pins point
 
 const STEPS = [
   {id: 'power', title: 'Power', board: 'con', need: '3 jumper wires: 1 red, 2 black.',
@@ -497,33 +517,35 @@ const STEPS = [
     tips: ['Both ribbons are used by the joystick and the matrix, so the knob stands in the breadboard on its own bent pins instead.',
            'SW (6e) gets no wire.']},
 
-  {id: 'ctrl', title: 'Controller board', board: 'ctl', mods: ['joy', 'cable2'], need: 'The short board, joystick with its ribbon, 3 buttons, resistors 2k, 5.1k and two 10k, 4 short wires, and 5 long jumper wires: red, black, green, blue, purple.',
+  {id: 'ctrl', title: 'Controller board', board: 'ctl', mods: ['cable2'], need: 'The short board, joystick, your 5 female-to-male wires, 3 buttons, resistors 2k, 5.1k and two 10k, 4 short wires, and 5 long jumper wires: red, black, green, blue, purple.',
     items: [
-      {t: 'part', kind: 'button', N: 22, label: 'A', text: 'Button <b>A</b> across the gap: legs in <b>22e, 22f, 20e, 20f</b>'},
-      {t: 'part', kind: 'button', N: 15, label: 'B', text: 'Button <b>B</b>: legs in <b>15e, 15f, 13e, 13f</b>'},
-      {t: 'part', kind: 'button', N: 8, label: 'START', text: 'Button <b>START</b>: legs in <b>8e, 8f, 6e, 6f</b>'},
-      W('22a', 'T-@22', 'black', '<b>22a</b> → top − rail (A)'),
-      W('15a', 'T-@15', 'black', '<b>15a</b> → top − rail (B)'),
-      W('8a', 'T-@8', 'black', '<b>8a</b> → top − rail (START)'),
-      {t: 'res', a: '20j', b: 'B-@20', v: '2k', lab: '2k', text: '<b>2k</b> resistor from <b>20j</b> to the bottom BTN rail'},
-      {t: 'res', a: '13j', b: 'B-@13', v: '5.1k', lab: '5.1k', text: '<b>5.1k</b> resistor from <b>13j</b> to the bottom BTN rail'},
-      {t: 'res', a: '6j', b: 'B-@6', v: '10k', lab: '10k', text: '<b>10k</b> resistor from <b>6j</b> to the bottom BTN rail'},
-      {t: 'res', a: 'B+@3', b: 'B-@3', v: '10k', lab: '10k', text: 'The other <b>10k</b> between the two bottom rails, near row 3', sub: 'Bend its legs so one goes in each bottom rail.'},
+      {t: 'part', kind: 'joyboard', text: 'Joystick: lay it flat on the left end (rows <b>30 to 19</b>), its bent pins pointing at row a', sub: 'Just like your photo. Tape or Blu Tack it down so it can\'t slide when you push the stick.'},
+      R('J:GND', 'T-@21', 'orange', 'Joystick wire', '(GND pin) → top − rail', 'Female end onto the pin, male end into the board. Same for the next four.'),
+      R('J:+5V', 'T+@20', 'yellow', 'Joystick wire', '(+5V pin) → top + rail'),
+      R('J:VRx', '18a', 'green', 'Joystick wire', '(VRx pin) → <b>18a</b>'),
+      R('J:VRy', '17a', 'blue', 'Joystick wire', '(VRy pin) → <b>17a</b>'),
+      R('J:SW', 'B-@16', 'purple', 'Joystick wire', '(SW pin) → bottom BTN rail', 'Just right of the joystick, where the rail is uncovered.'),
+      {t: 'part', kind: 'button', N: 15, label: 'A', text: 'Button <b>A</b> across the gap: legs in <b>15e, 15f, 13e, 13f</b>'},
+      {t: 'part', kind: 'button', N: 10, label: 'B', text: 'Button <b>B</b>: legs in <b>10e, 10f, 8e, 8f</b>'},
+      {t: 'part', kind: 'button', N: 5, label: 'START', text: 'Button <b>START</b>: legs in <b>5e, 5f, 3e, 3f</b>'},
+      W('15a', 'T-@15', 'black', '<b>15a</b> → top − rail (A)'),
+      W('10a', 'T-@10', 'black', '<b>10a</b> → top − rail (B)'),
+      W('5a', 'T-@5', 'black', '<b>5a</b> → top − rail (START)'),
+      {t: 'res', a: '13j', b: 'B-@13', v: '2k', lab: '2k', text: '<b>2k</b> resistor from <b>13j</b> to the bottom BTN rail', sub: 'Its far leg hops over the red rail into the blue one.'},
+      {t: 'res', a: '8j', b: 'B-@8', v: '5.1k', lab: '5.1k', text: '<b>5.1k</b> resistor from <b>8j</b> to the bottom BTN rail'},
+      {t: 'res', a: '3j', b: 'B-@3', v: '10k', lab: '10k', text: '<b>10k</b> resistor from <b>3j</b> to the bottom BTN rail'},
+      {t: 'res', a: 'B+@1.5', b: 'B-@1.5', v: '10k', lab: '', text: 'The other <b>10k</b> between the two bottom rails, at the right end', sub: 'One leg in each bottom rail.'},
       W('T+@1', 'B+@1', 'red', 'top + rail → bottom + rail, at row 1'),
-      R('M:joy.GND', 'T-@25', 'orange', 'Joystick ribbon', '(GND) → top − rail'),
-      R('M:joy.+5V', 'T+@24', 'yellow', 'Joystick ribbon', '(+5V) → top + rail'),
-      R('M:joy.VRx', '29a', 'green', 'Joystick ribbon', '(VRx) → <b>29a</b>'),
-      R('M:joy.VRy', '27a', 'blue', 'Joystick ribbon', '(VRy) → <b>27a</b>'),
-      R('M:joy.SW', 'B-@24', 'purple', 'Joystick ribbon', '(SW) → bottom BTN rail'),
-      L('M:cable2.5V', 'T+@5', 'red', '(5V) → top + rail'),
-      L('M:cable2.GND', 'T-@4', 'black', '(GND) → top − rail'),
-      L('M:cable2.X', '29b', 'green', '(X) → <b>29b</b>', 'Same colour as the joystick wire next to it.'),
-      L('M:cable2.Y', '27b', 'blue', '(Y) → <b>27b</b>'),
-      L('M:cable2.BTN', 'B-@2', 'purple', '(BTN) → bottom BTN rail'),
+      L('M:cable2.5V', 'T+@12', 'red', '(5V) → top + rail'),
+      L('M:cable2.GND', 'T-@11', 'black', '(GND) → top − rail'),
+      L('M:cable2.X', '18b', 'green', '(X) → <b>18b</b>', 'Same colour as the joystick wire next to it.'),
+      L('M:cable2.Y', '17b', 'blue', '(Y) → <b>17b</b>'),
+      L('M:cable2.BTN', 'B-@6', 'purple', '(BTN) → bottom BTN rail'),
     ],
     tips: ['<b>On this board the bottom blue rail is NOT ground.</b> It is the BUTTONS line. Stick a bit of tape on it saying BTN.',
+           'This board\'s rails run the other way round from the long board\'s: here the red + rail is on the outside at the top. Go by the red and blue lines, as always.',
+           'Your 5 female-to-male wires are just enough for the joystick. If they\'re the rainbow set, keep the colours above (the purple one can look blue).',
            'Each button straddles the middle gap. The rows matter, not which way round it goes.',
-           'Hold the joystick next to the left end of the board, with its ribbon plugged in as shown.',
            'Plug one end of each long wire in here now. The other ends go into the console in the next step.']},
 
   {id: 'cable', title: 'Cable to the console', board: 'con', mod: 'cable', need: 'The other ends of the 5 long wires.',
@@ -558,7 +580,7 @@ function sceneFor(si) {
   const modIds = st.mods || (st.mod ? [st.mod] : []);
   modIds.forEach((id, i) => {
     const m = MODS[id], w = (m.pins.length - 1) * 32 + 56;
-    const x = kind === 'ctl' ? (i === 0 ? 30 : width - w - 20) : width - w - 14;
+    const x = kind === 'ctl' && id === 'joy' ? 30 : width - w - (kind === 'ctl' ? 20 : 14);
     const box = modBox(id, x, 14);
     mods[id] = box.pins;
     modSvg += box.s;
@@ -570,6 +592,7 @@ function sceneFor(si) {
       if (rest.includes('.')) { const [m, p] = rest.split('.'); return mods[m][p]; }
       return mods[modIds[0]][rest];
     }
+    if (ref.startsWith('J:')) return {x: B.x(JOY_ROWS[ref.slice(2)]), y: B.y.a - B.P * .2, k: 'pin', dir: -1};
     if (/^[TB][+-]@/.test(ref)) return railPt(B, ref);
     return hole(B, ref);
   };
