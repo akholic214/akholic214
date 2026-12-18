@@ -411,17 +411,14 @@ const STEPS = [
     tips: ['Each rail is one long strip. Red line = +, blue line = −.',
            'If a red or blue line has a break halfway along, that rail is split in two. Bridge the break with a short wire of the same kind (red for +, black for −).']},
 
-  {id: 'pod', title: 'LCD on the red board', board: 'pod', mod: 'rails', need: 'The LCD on the red mini board, 10k potentiometer, 220 Ω resistor, 6 short wires and 8 long ones.',
+  {id: 'pod', title: 'LCD on the red board', board: 'pod', mod: 'rails', need: 'The LCD on the red mini board, a 2k and a 220 Ω resistor, 3 short wires and 8 long ones.',
     items: [
       {t: 'part', kind: 'lcdpod', text: 'LCD: all 16 pins in the outer column, <b>1j to 16j</b>, pin 1 (VSS) at row 1', sub: 'Just like your photo. Mini boards have no numbers: row 1 is the end where VSS is. The drawing numbers the rows along the middle gap.'},
-      W('2e', '2f', 'red', '<b>2e</b> → <b>2f</b> (pot to the 5V row)', 'Put these three short wires in before the pot, in case it covers them.'),
-      W('3e', '3f', 'white', '<b>3e</b> → <b>3f</b> (pot middle to V0)'),
-      W('4e', '1f', 'black', '<b>4e</b> → <b>1f</b> (pot to the GND row)'),
-      {t: 'part', kind: 'potpod', text: 'Potentiometer (the small round part marked 10K): legs in <b>2a, 3a, 4a</b>', sub: 'Its body hangs over the edge, away from the LCD. Turn its centre later to make the text sharp. Legs wider apart? Use 1a, 3a, 5a and move the two wires to 1e and 5e.'},
+      {t: 'res', a: '3f', b: '1f', v: '2k', lab: '', text: '<b>2k</b> resistor from <b>3f</b> to <b>1f</b> (sets the contrast)', sub: 'It joins V0 to the GND row. This replaces the potentiometer: its legs make a triangle, so it won\'t fit here.'},
       W('5g', '1g', 'black', '<b>5g</b> → <b>1g</b> (RW to GND)'),
       W('16g', '1h', 'black', '<b>16g</b> → <b>1h</b> (K to GND)'),
       {t: 'res', a: '15f', b: '15e', v: '220', lab: '', text: '<b>220 Ω</b> resistor from <b>15f</b> to <b>15e</b>', sub: 'Across the middle gap. It powers the backlight.'},
-      W('15c', '2c', 'red', '<b>15c</b> → <b>2c</b> (backlight to 5V)'),
+      W('15c', '2g', 'red', '<b>15c</b> → <b>2g</b> (backlight to the 5V row)', 'It hops over the middle gap.'),
       L('M:+', '2i', 'red', 'console <b>top + rail</b> → <b>2i</b>'),
       L('M:-', '1i', 'black', 'console <b>top − rail</b> → <b>1i</b>'),
       L('R:D7', '4i', 'orange', 'Arduino <b>D7</b> → <b>4i</b> (RS)'),
@@ -435,7 +432,7 @@ const STEPS = [
            'Rows 7 to 10 (LCD pins 7 to 10) stay empty.',
            'The six data wires go orange, yellow, green, blue, purple, grey, like a rainbow. Easy to check.',
            'Tape the 8 long wires into one bundle. The screen can go anywhere they reach, about 20 cm.',
-           'Blank screen or solid blocks later on: turn the potentiometer.']},
+           'Text faint or invisible later on? Swap the 2k for a 1k. Solid blocks instead of letters? Swap it for a 5.1k.']},
 
   {id: 'leds', title: 'LED bar and its chip', board: 'con', need: '74HC595 chip, 8 green LEDs (7 is fine), 8 × 330 Ω resistors, 15 jumper wires.',
     items: [
@@ -657,7 +654,7 @@ const ON = [
   ['Print needle-dial.svg at 100% and poke the servo shaft through the cross.', 'Tape a strip of card or a straw to the arm as the needle.'],
 ];
 const FIXES = [
-  ['LCD lit but blank, or solid blocks', 'Turn the potentiometer.'],
+  ['LCD lit but blank, or solid blocks', 'Swap the contrast resistor in 3f and 1f: faint or blank, use 1k; solid blocks, use 5.1k.'],
   ['LCD shows gibberish', 'Check the rainbow on the red board: orange D7 in 4i, yellow D6 in 6i, then green, blue, purple, grey from D5 to D2 in 11i to 14i.'],
   ['8x8 picture sideways or upside down', 'Change <code>MATRIX_ROTATION</code> (0 to 3) in Config.h.'],
   ['8x8 picture mirrored', 'Set <code>MATRIX_MIRROR</code> to true.'],
