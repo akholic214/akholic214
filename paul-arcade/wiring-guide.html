@@ -420,9 +420,7 @@ function wirePath(A, Z, down) {
 const W = (a, b, cn, text, sub) => ({t: 'wire', a, b, cn, text: `<span class="cn">${cap(cn)}</span> wire: ${text}`, sub});
 const L = (a, b, cn, text, sub) => ({t: 'wire', a, b, cn, text: `<span class="cn">${cap(cn)}</span> long wire: ${text}`, sub});
 const R = (a, b, cn, rib, text, sub) => ({t: 'wire', a, b, cn, text: `${rib} <span class="cn">${cn}</span>: ${text}`, sub});
-const LED_A = [31, 28, 25, 22, 19, 16, 13];   // 7 LEDs
-const LED_R = ['560', '560', '560', '560', '1k', '1k', '220'];
-const R_NAME = {'560': '560 Ω', '1k': '1k', '220': '220 Ω'};
+const LED_A = [31, 28, 25, 22, 19, 16, 13, 10];
 const JOY_ROWS = {SW: 27, VRy: 26, VRx: 25, '+5V': 24, GND: 23};   // where the joystick's bent pins point
 
 const STEPS = [
@@ -460,7 +458,7 @@ const STEPS = [
            'Tape the 8 long wires into one bundle. The screen can go anywhere they reach, about 20 cm.',
            'Blank screen or solid blocks later on: turn the pot\'s white centre with a small screwdriver until the text is sharp.']},
 
-  {id: 'leds', title: 'LED bar and its chip', board: 'con', need: '74HC595 chip, your 7 green LEDs, four 560 Ω resistors, two 1k and your spare 220 Ω, 14 jumper wires.',
+  {id: 'leds', title: 'LED bar and its chip', board: 'con', need: '74HC595 chip, 8 LEDs, 8 × 330 Ω resistors, 15 jumper wires.',
     items: [
       {t: 'part', kind: 'chip', text: '<b>74HC595</b> across the middle gap, rows <b>40 to 33</b>', sub: 'Notch on the left (the row 40 end). Pins in 40e to 33e and 40f to 33f. Check it says 74HC595, not L293D.'},
       W('40a', 'T+@40', 'red', '<b>40a</b> → top + rail (chip power)'),
@@ -472,12 +470,12 @@ const STEPS = [
       W('R:D9', '36a', 'yellow', 'Arduino <b>D9</b> → <b>36a</b> (chip latch)'),
       ...LED_A.map((A, k) => ({t: 'part', kind: 'led', n: k + 1, A, C: A - 1, text: `LED ${k + 1}: long leg in <b>${A}g</b>, short leg in <b>${A - 1}g</b>`})),
       W('39b', '31f', 'green', '<b>39b</b> → <b>31f</b> (chip to LED 1)'),
-      ...[40, 39, 38, 37, 36, 35].map((q, i) => ({...W(`${q}h`, `${LED_A[i + 1]}h`, 'green', `<b>${q}h</b> → <b>${LED_A[i + 1]}h</b> (chip to LED ${i + 2})`), down: true})),
-      ...LED_A.map((A, k) => ({t: 'res', a: `${A - 1}j`, b: `B-@${A - 1}`, v: LED_R[k], lab: k === 0 || k === 4 || k === 6 ? R_NAME[LED_R[k]] : '', text: `<b>${R_NAME[LED_R[k]]}</b> from <b>${A - 1}j</b> to the bottom − rail (LED ${k + 1})`, sub: k === 0 ? 'Beige: green, blue, brown, gold. LEDs 1 to 4 all use these.' : (k === 4 ? 'Beige: brown, black, red, gold. LEDs 5 and 6 use these.' : (k === 6 ? 'Blue: red, red, black, black, brown. Your spare 220 Ω.' : ''))})),
+      ...[40, 39, 38, 37, 36, 35, 34].map((q, i) => ({...W(`${q}h`, `${LED_A[i + 1]}h`, 'green', `<b>${q}h</b> → <b>${LED_A[i + 1]}h</b> (chip to LED ${i + 2})`), down: true})),
+      ...LED_A.map((A, k) => ({t: 'res', a: `${A - 1}j`, b: `B-@${A - 1}`, v: '330', lab: k === 0 ? '330 Ω' : '', text: `<b>330 Ω</b> from <b>${A - 1}j</b> to the bottom − rail (LED ${k + 1})`})),
     ],
     tips: ['LED long leg = +. It always goes in the row with the green wire from the chip.',
            'Short green wires from your box of cut wires are ideal for the chip-to-LED links. Any colour works if you run out of green.',
-           'The LEDs glow a little differently because their resistors differ. That\'s fine.']},
+           'Only 7 LEDs? Skip LED 8 and set <code>LED_COUNT</code> to 7 in Config.h.']},
 
   {id: 'buzzer', title: 'Buzzer', board: 'con', need: 'The small passive buzzer and 2 jumper wires.',
     items: [
