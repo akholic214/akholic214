@@ -185,9 +185,9 @@ Same way round as the long board: row 30 on the left. This board's rails run the
 - Button A across the gap: legs in 15e, 15f, 13e, 13f
 - Button B: 10e, 10f, 8e, 8f
 - Button START: 5e, 5f, 3e, 3f
-- 2k resistor: 13j → bottom BTN rail (its far leg hops over the red rail into the blue one)
-- 5.1k resistor: 8j → bottom BTN rail
-- 10k resistor: 3j → bottom BTN rail
+- Button A: two 10k side by side, from **13j** and **13i** down to the bottom BTN rail (together they act like 5k; the far legs hop over the red rail into the blue one)
+- Button B: one 10k from **8j** to the bottom BTN rail
+- Button START: two 10k one after the other: **3i to 6i** (lying along row i), then **6j** to the bottom BTN rail (together they act like 20k)
 - The other 10k (the pull-up): at a slant across the two bottom rails at the right end, one leg in the red + rail in line with row 3, the other in the blue BTN rail in line with row 1
 
 **Joystick wires** (your 5 female-to-male wires: female end onto the pin, male end into the board)
@@ -237,7 +237,7 @@ Tape the 5 wires together and tape them down at the console end. A3, A4 and A5 s
 
 1. **Don't touch the joystick** while you plug in the USB. It learns where the stick rests.
 2. You hear the start-up tune and see PAUL ARCADE 2.0.
-3. **Settings > Controller test**: push right and the 8x8 dot goes right. Buttons read about CLICK 0, A 170, B 345, START 512, nothing 1023. The knob's K number goes up one per click. Hold B to leave.
+3. **Settings > Controller test**: push right and the 8x8 dot goes right. Buttons read about CLICK 0, A 340, B 510, START 680, nothing 1023. The knob's K number goes up one per click. Hold B to leave.
 4. **Settings > Servo setup**: fit the arm pointing straight up at 90. Press A to check dial 0 and dial 10.
 5. Print `needle-dial.svg` at 100% and poke the servo shaft through the cross.
 
@@ -254,7 +254,7 @@ Tape the 5 wires together and tape them down at the console end. A3, A4 and A5 s
 | LED bar fills from the wrong end | Set `LEDS_REVERSE` to true |
 | One LED never lights | Turn it round (long leg in the row with the green wire) or check its resistor |
 | Stick backwards | `JOY_INVERT_X` / `JOY_INVERT_Y` to true; sideways instead of up: `JOY_SWAP_XY` |
-| Buttons read A about 290, B about 515, START about 680 | The joystick has its own pull-up: set `BTN_LIMIT_A` 404, `BTN_LIMIT_B` 600, `BTN_LIMIT_START` 852 |
+| Buttons read A about 510, B about 680, START about 820 | The joystick has its own pull-up: set `BTN_LIMIT_CLICK` 256, `BTN_LIMIT_A` 597, `BTN_LIMIT_B` 750, `BTN_LIMIT_START` 920 |
 | Needle sweeps 10 to 0 | Set `SERVO_REVERSE` to true |
 | Board restarts when the servo moves | Power the servo from the breadboard power module with the 9V battery, and join its GND to the console − rail |
 | Knob needs 2 clicks per number | Set `ENC_STEPS_PER_CLICK` to 2 |

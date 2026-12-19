@@ -50,15 +50,16 @@ const bool JOY_INVERT_Y = false;  // true if up and down are backwards
 const int  JOY_PUSH     = 300;    // how far to push before it counts (0 to 512)
 
 // Button ladder. All buttons share pin A2, each through a different
-// resistor, so each one gives a different reading (0 to 1023).
+// resistance, so each one gives a different reading (0 to 1023).
+// Everything is made from 10k resistors, with a 10k pull-up to 5V.
 // The controller test shows the live reading. Each limit below sits
 // halfway between two buttons. Only change them if a button is
 // recognised as the wrong one.
-const int BTN_LIMIT_CLICK = 85;   // joystick click reads about 0
-const int BTN_LIMIT_A     = 258;  // A     (2k resistor)   reads about 170
-const int BTN_LIMIT_B     = 428;  // B     (5.1k resistor) reads about 345
-const int BTN_LIMIT_START = 767;  // START (10k resistor)  reads about 512
-                                  // nothing pressed       reads about 1023
+const int BTN_LIMIT_CLICK = 170;  // joystick click                        reads about 0
+const int BTN_LIMIT_A     = 426;  // A     (two 10k side by side = 5k)     reads about 341
+const int BTN_LIMIT_B     = 597;  // B     (one 10k)                       reads about 512
+const int BTN_LIMIT_START = 852;  // START (two 10k one after another = 20k) reads about 682
+                                  // nothing pressed                       reads about 1023
 
 // Rotary encoder (the knob)
 const bool ENC_REVERSE         = false; // true if the knob counts backwards
