@@ -95,9 +95,9 @@ Rows 7 to 10 (LCD pins 7 to 10) stay empty. Blank screen or solid blocks: turn t
 | 4 | 22g | 21g | 560 Ω, 21j → bottom − rail |
 | 5 | 19g | 18g | 1k, 18j → bottom − rail |
 | 6 | 16g | 15g | 1k, 15j → bottom − rail |
-| 7 | 13g | 12g | 1k, 12j → bottom − rail |
+| 7 | 13g | 12g | 220 Ω, 12j → bottom − rail |
 
-560 Ω: beige with green, blue, brown, gold. 1k: beige with brown, black, red, gold. LEDs 5 to 7 glow a little softer.
+560 Ω: beige with green, blue, brown, gold. 1k: beige with brown, black, red, gold. 220 Ω: blue with red, red, black, black, brown. The LEDs glow a little differently because their resistors differ. That's fine.
 
 **Wires**
 
@@ -118,7 +118,6 @@ Rows 7 to 10 (LCD pins 7 to 10) stay empty. Blank screen or solid blocks: turn t
 | green | 36h | 16h (LED 6) |
 | green | 35h | 13h (LED 7) |
 
-Got an 8th LED? Put it in 10g and 9g, run a green wire from 34h to 10h, use the spare 220 Ω from 9j to the rail, and set `LED_COUNT` to 8 in `Config.h`.
 
 ## 5. Buzzer (console)
 
@@ -185,9 +184,9 @@ Same way round as the long board: row 30 on the left. This board's rails run the
 - Button A across the gap: legs in 15e, 15f, 13e, 13f
 - Button B: 10e, 10f, 8e, 8f
 - Button START: 5e, 5f, 3e, 3f
-- Button A: two 10k side by side, from **13j** and **13i** down to the bottom BTN rail (together they act like 5k; the far legs hop over the red rail into the blue one)
-- Button B: one 10k from **8j** to the bottom BTN rail
-- Button START: two 10k one after the other: **3i to 6i** (lying along row i), then **6j** to the bottom BTN rail (together they act like 20k)
+- Button A: **1k** from **13j** to the bottom BTN rail (beige: brown, black, red, gold; its far leg hops over the red rail into the blue one)
+- Button B: **4.7k** from **8j** to the bottom BTN rail (beige: yellow, violet, red, gold)
+- Button START: **10k** from **3j** to the bottom BTN rail (blue: brown, black, black, red, brown)
 - The other 10k (the pull-up): at a slant across the two bottom rails at the right end, one leg in the red + rail in line with row 3, the other in the blue BTN rail in line with row 1
 
 **Joystick wires** (your 5 female-to-male wires: female end onto the pin, male end into the board)
@@ -237,7 +236,7 @@ Tape the 5 wires together and tape them down at the console end. A3, A4 and A5 s
 
 1. **Don't touch the joystick** while you plug in the USB. It learns where the stick rests.
 2. You hear the start-up tune and see PAUL ARCADE 2.0.
-3. **Settings > Controller test**: push right and the 8x8 dot goes right. Buttons read about CLICK 0, A 340, B 510, START 680, nothing 1023. The knob's K number goes up one per click. Hold B to leave.
+3. **Settings > Controller test**: push right and the 8x8 dot goes right. Buttons read about CLICK 0, A 90, B 330, START 510, nothing 1023. The knob's K number goes up one per click. Hold B to leave.
 4. **Settings > Servo setup**: fit the arm pointing straight up at 90. Press A to check dial 0 and dial 10.
 5. Print `needle-dial.svg` at 100% and poke the servo shaft through the cross.
 
@@ -254,7 +253,7 @@ Tape the 5 wires together and tape them down at the console end. A3, A4 and A5 s
 | LED bar fills from the wrong end | Set `LEDS_REVERSE` to true |
 | One LED never lights | Turn it round (long leg in the row with the green wire) or check its resistor |
 | Stick backwards | `JOY_INVERT_X` / `JOY_INVERT_Y` to true; sideways instead of up: `JOY_SWAP_XY` |
-| Buttons read A about 510, B about 680, START about 820 | The joystick has its own pull-up: set `BTN_LIMIT_CLICK` 256, `BTN_LIMIT_A` 597, `BTN_LIMIT_B` 750, `BTN_LIMIT_START` 920 |
+| Buttons read A about 170, B about 500, START about 680 | The joystick has its own pull-up: set `BTN_LIMIT_CLICK` 85, `BTN_LIMIT_A` 333, `BTN_LIMIT_B` 589, `BTN_LIMIT_START` 852 |
 | Needle sweeps 10 to 0 | Set `SERVO_REVERSE` to true |
 | Board restarts when the servo moves | Power the servo from the breadboard power module with the 9V battery, and join its GND to the console − rail |
 | Knob needs 2 clicks per number | Set `ENC_STEPS_PER_CLICK` to 2 |

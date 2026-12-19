@@ -162,7 +162,7 @@ code{font-size:.92em;background:var(--card);padding:1px 6px;border-radius:5px;ov
 // ===================================================================== wire colours
 const COL = {red: '#e53935', black: '#212121', orange: '#fb8c00', yellow: '#f2c200', green: '#43a047', blue: '#1e88e5', purple: '#8e24aa', grey: '#9e9e9e', white: '#ffffff', brown: '#795548'};
 const RAIL_BLUE = '#2f5bd3';
-const BANDS = {'560': ['#388e3c','#1565c0','#7b4a1e','#c9a227'], '1k': ['#7b4a1e','#111','#d32f2f','#c9a227'], '220': ['#d32f2f','#d32f2f','#111','#111','#7b4a1e'], '330': ['#f57c00','#f57c00','#111','#111','#7b4a1e'],
+const BANDS = {'4.7k': ['#fbc02d','#7b1fa2','#d32f2f','#c9a227'], '560': ['#388e3c','#1565c0','#7b4a1e','#c9a227'], '1k': ['#7b4a1e','#111','#d32f2f','#c9a227'], '220': ['#d32f2f','#d32f2f','#111','#111','#7b4a1e'], '330': ['#f57c00','#f57c00','#111','#111','#7b4a1e'],
   '2k': ['#d32f2f','#111','#111','#7b4a1e','#7b4a1e'], '5.1k': ['#388e3c','#7b4a1e','#111','#7b4a1e','#7b4a1e'], '10k': ['#7b4a1e','#111','#111','#d32f2f','#7b4a1e']};
 const cap = s => s[0].toUpperCase() + s.slice(1);
 
@@ -421,8 +421,8 @@ const W = (a, b, cn, text, sub) => ({t: 'wire', a, b, cn, text: `<span class="cn
 const L = (a, b, cn, text, sub) => ({t: 'wire', a, b, cn, text: `<span class="cn">${cap(cn)}</span> long wire: ${text}`, sub});
 const R = (a, b, cn, rib, text, sub) => ({t: 'wire', a, b, cn, text: `${rib} <span class="cn">${cn}</span>: ${text}`, sub});
 const LED_A = [31, 28, 25, 22, 19, 16, 13];   // 7 LEDs
-const LED_R = ['560', '560', '560', '560', '1k', '1k', '1k'];
-const R_NAME = {'560': '560 Ω', '1k': '1k'};
+const LED_R = ['560', '560', '560', '560', '1k', '1k', '220'];
+const R_NAME = {'560': '560 Ω', '1k': '1k', '220': '220 Ω'};
 const JOY_ROWS = {SW: 27, VRy: 26, VRx: 25, '+5V': 24, GND: 23};   // where the joystick's bent pins point
 
 const STEPS = [
@@ -460,7 +460,7 @@ const STEPS = [
            'Tape the 8 long wires into one bundle. The screen can go anywhere they reach, about 20 cm.',
            'Blank screen or solid blocks later on: turn the pot\'s white centre with a small screwdriver until the text is sharp.']},
 
-  {id: 'leds', title: 'LED bar and its chip', board: 'con', need: '74HC595 chip, your 7 green LEDs, four 560 Ω resistors (green, blue, brown, gold), three 1k (brown, black, red, gold), 14 jumper wires.',
+  {id: 'leds', title: 'LED bar and its chip', board: 'con', need: '74HC595 chip, your 7 green LEDs, four 560 Ω resistors, two 1k and your spare 220 Ω, 14 jumper wires.',
     items: [
       {t: 'part', kind: 'chip', text: '<b>74HC595</b> across the middle gap, rows <b>40 to 33</b>', sub: 'Notch on the left (the row 40 end). Pins in 40e to 33e and 40f to 33f. Check it says 74HC595, not L293D.'},
       W('40a', 'T+@40', 'red', '<b>40a</b> → top + rail (chip power)'),
@@ -473,11 +473,11 @@ const STEPS = [
       ...LED_A.map((A, k) => ({t: 'part', kind: 'led', n: k + 1, A, C: A - 1, text: `LED ${k + 1}: long leg in <b>${A}g</b>, short leg in <b>${A - 1}g</b>`})),
       W('39b', '31f', 'green', '<b>39b</b> → <b>31f</b> (chip to LED 1)'),
       ...[40, 39, 38, 37, 36, 35].map((q, i) => ({...W(`${q}h`, `${LED_A[i + 1]}h`, 'green', `<b>${q}h</b> → <b>${LED_A[i + 1]}h</b> (chip to LED ${i + 2})`), down: true})),
-      ...LED_A.map((A, k) => ({t: 'res', a: `${A - 1}j`, b: `B-@${A - 1}`, v: LED_R[k], lab: k === 0 || k === 4 ? R_NAME[LED_R[k]] : '', text: `<b>${R_NAME[LED_R[k]]}</b> from <b>${A - 1}j</b> to the bottom − rail (LED ${k + 1})`, sub: k === 0 ? 'Beige, green, blue, brown, gold. LEDs 1 to 4 all use these.' : (k === 4 ? 'Beige, brown, black, red, gold. LEDs 5 to 7 use these, so they glow a bit softer.' : '')})),
+      ...LED_A.map((A, k) => ({t: 'res', a: `${A - 1}j`, b: `B-@${A - 1}`, v: LED_R[k], lab: k === 0 || k === 4 || k === 6 ? R_NAME[LED_R[k]] : '', text: `<b>${R_NAME[LED_R[k]]}</b> from <b>${A - 1}j</b> to the bottom − rail (LED ${k + 1})`, sub: k === 0 ? 'Beige: green, blue, brown, gold. LEDs 1 to 4 all use these.' : (k === 4 ? 'Beige: brown, black, red, gold. LEDs 5 and 6 use these.' : (k === 6 ? 'Blue: red, red, black, black, brown. Your spare 220 Ω.' : ''))})),
     ],
     tips: ['LED long leg = +. It always goes in the row with the green wire from the chip.',
            'Short green wires from your box of cut wires are ideal for the chip-to-LED links. Any colour works if you run out of green.',
-           'Got an 8th LED? Put it in 10g and 9g, run a green wire from 34h to 10h, use your spare 220 Ω from 9j to the rail, and set <code>LED_COUNT</code> to 8 in Config.h.']},
+           'The LEDs glow a little differently because their resistors differ. That\'s fine.']},
 
   {id: 'buzzer', title: 'Buzzer', board: 'con', need: 'The small passive buzzer and 2 jumper wires.',
     items: [
@@ -521,7 +521,7 @@ const STEPS = [
     tips: ['Both ribbons are used by the joystick and the matrix, so the knob stands in the breadboard on its own bent pins instead.',
            'SW (6e) gets no wire.']},
 
-  {id: 'ctrl', title: 'Controller board', board: 'ctl', mods: ['cable2'], need: 'The short board, joystick, your 5 female-to-male wires, 3 buttons, six 10k resistors (blue: brown, black, black, red, brown), 4 short wires, and 5 long jumper wires: red, black, green, blue, purple.',
+  {id: 'ctrl', title: 'Controller board', board: 'ctl', mods: ['cable2'], need: 'The short board, joystick, your 5 female-to-male wires, 3 buttons, resistors: one 1k, one 4.7k and two 10k, 4 short wires, and 5 long jumper wires: red, black, green, blue, purple.',
     items: [
       {t: 'part', kind: 'joyboard', text: 'Joystick: lay it flat on the left end (rows <b>30 to 19</b>), its bent pins pointing at row a', sub: 'Just like your photo. Tape or Blu Tack it down so it can\'t slide when you push the stick.'},
       R('J:GND', 'T-@21', 'orange', 'Joystick wire', '(GND pin) → top − rail', 'Female end onto the pin, male end into the board. Same for the next four.'),
@@ -535,11 +535,9 @@ const STEPS = [
       W('15a', 'T-@15', 'black', '<b>15a</b> → top − rail (A)'),
       W('10a', 'T-@10', 'black', '<b>10a</b> → top − rail (B)'),
       W('5a', 'T-@5', 'black', '<b>5a</b> → top − rail (START)'),
-      {t: 'res', a: '13j', b: 'B-@13', v: '10k', lab: '', text: 'Button A, first <b>10k</b>: <b>13j</b> to the bottom BTN rail', sub: 'Its far leg hops over the red rail into the blue one.'},
-      {t: 'res', a: '13i', b: 'B-@14', v: '10k', lab: '', text: 'Button A, second <b>10k</b>: <b>13i</b> to the bottom BTN rail, next to the first', sub: 'Two 10k side by side act like one 5k.'},
-      {t: 'res', a: '8j', b: 'B-@8', v: '10k', lab: '', text: 'Button B: one <b>10k</b> from <b>8j</b> to the bottom BTN rail'},
-      {t: 'res', a: '3i', b: '6i', v: '10k', lab: '', text: 'START, first <b>10k</b>: from <b>3i</b> to <b>6i</b>', sub: 'It lies along row i.'},
-      {t: 'res', a: '6j', b: 'B-@6', v: '10k', lab: '', text: 'START, second <b>10k</b>: from <b>6j</b> to the bottom BTN rail', sub: 'Two 10k one after the other act like one 20k.'},
+      {t: 'res', a: '13j', b: 'B-@13', v: '1k', lab: '1k', text: 'Button A: <b>1k</b> from <b>13j</b> to the bottom BTN rail', sub: 'Beige: brown, black, red, gold. Its far leg hops over the red rail into the blue one.'},
+      {t: 'res', a: '8j', b: 'B-@8', v: '4.7k', lab: '4.7k', text: 'Button B: <b>4.7k</b> from <b>8j</b> to the bottom BTN rail', sub: 'Beige: yellow, violet, red, gold.'},
+      {t: 'res', a: '3j', b: 'B-@3', v: '10k', lab: '10k', text: 'Button START: <b>10k</b> from <b>3j</b> to the bottom BTN rail', sub: 'Blue: brown, black, black, red, brown.'},
       {t: 'res', a: 'B+@3', b: 'B-@1', v: '10k', lab: '10k', text: 'The other <b>10k</b>: one leg in the bottom <b>red + rail</b> in line with row 3, the other in the bottom <b>blue BTN rail</b> in line with row 1', sub: 'It lies at a slant across the two bottom rails at the right end. This is the pull-up: it keeps the BTN line high until a button is pressed.'},
       W('T+@1', 'B+@1', 'red', 'top + rail → bottom + rail, at row 1'),
       L('M:cable2.5V', 'T+@12', 'red', '(5V) → top + rail'),
@@ -679,7 +677,7 @@ const ON = [
   ['Hands off the joystick, then plug in the USB.', 'It learns where the stick rests as it starts.'],
   ['You hear the start-up tune and see PAUL ARCADE 2.0.', ''],
   ['Settings > Controller test: push the stick right.', 'The dot on the 8x8 goes right and X is positive.'],
-  ['Press each button.', 'Readings: CLICK about 0, A about 340, B about 510, START about 680, nothing about 1023.'],
+  ['Press each button.', 'Readings: CLICK about 0, A about 90, B about 330, START about 510, nothing about 1023.'],
   ['Turn the knob.', 'The number after K goes up one per click. Hold B to leave.'],
   ['Settings > Servo setup: fit the arm pointing straight up.', 'The servo sits at 90. Press A to check dial 0 and dial 10.'],
   ['Print needle-dial.svg at 100% and poke the servo shaft through the cross.', 'Tape a strip of card or a straw to the arm as the needle.'],
@@ -694,7 +692,7 @@ const FIXES = [
   ['LED bar fills from the wrong end', 'Set <code>LEDS_REVERSE</code> to true.'],
   ['One LED never lights', 'Turn it round (long leg in the row with the green wire), or check its resistor.'],
   ['Stick works backwards', 'Set <code>JOY_INVERT_X</code> or <code>JOY_INVERT_Y</code> to true. Sideways instead of up: <code>JOY_SWAP_XY</code>.'],
-  ['Buttons read A about 510, B about 680, START about 820', 'The joystick has its own pull-up. Set <code>BTN_LIMIT_CLICK</code> 256, <code>BTN_LIMIT_A</code> 597, <code>BTN_LIMIT_B</code> 750, <code>BTN_LIMIT_START</code> 920.'],
+  ['Buttons read A about 170, B about 500, START about 680', 'The joystick has its own pull-up. Set <code>BTN_LIMIT_CLICK</code> 85, <code>BTN_LIMIT_A</code> 333, <code>BTN_LIMIT_B</code> 589, <code>BTN_LIMIT_START</code> 852.'],
   ['Needle sweeps 10 to 0', 'Set <code>SERVO_REVERSE</code> to true.'],
   ['Board restarts when the servo moves', 'Power the servo from the breadboard power module with the 9V battery, and join its GND to the console − rail.'],
   ['Knob needs 2 clicks per number', 'Set <code>ENC_STEPS_PER_CLICK</code> to 2.'],
