@@ -534,7 +534,7 @@ const STEPS = [
       {t: 'res', a: '13j', b: 'B-@13', v: '2k', lab: '2k', text: '<b>2k</b> resistor from <b>13j</b> to the bottom BTN rail', sub: 'Its far leg hops over the red rail into the blue one.'},
       {t: 'res', a: '8j', b: 'B-@8', v: '5.1k', lab: '5.1k', text: '<b>5.1k</b> resistor from <b>8j</b> to the bottom BTN rail'},
       {t: 'res', a: '3j', b: 'B-@3', v: '10k', lab: '10k', text: '<b>10k</b> resistor from <b>3j</b> to the bottom BTN rail'},
-      {t: 'res', a: 'B+@1.5', b: 'B-@1.5', v: '10k', lab: '', text: 'The other <b>10k</b> between the two bottom rails, at the right end', sub: 'One leg in each bottom rail.'},
+      {t: 'res', a: 'B+@3', b: 'B-@1', v: '10k', lab: '10k', text: 'The other <b>10k</b>: one leg in the bottom <b>red + rail</b> in line with row 3, the other in the bottom <b>blue BTN rail</b> in line with row 1', sub: 'It lies at a slant across the two bottom rails at the right end. This is the pull-up: it keeps the BTN line high until a button is pressed.'},
       W('T+@1', 'B+@1', 'red', 'top + rail → bottom + rail, at row 1'),
       L('M:cable2.5V', 'T+@12', 'red', '(5V) → top + rail'),
       L('M:cable2.GND', 'T-@11', 'black', '(GND) → top − rail'),

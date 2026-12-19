@@ -188,7 +188,7 @@ Same way round as the long board: row 30 on the left. This board's rails run the
 - 2k resistor: 13j → bottom BTN rail (its far leg hops over the red rail into the blue one)
 - 5.1k resistor: 8j → bottom BTN rail
 - 10k resistor: 3j → bottom BTN rail
-- The other 10k: between the two bottom rails at the right end (one leg in each)
+- The other 10k (the pull-up): at a slant across the two bottom rails at the right end, one leg in the red + rail in line with row 3, the other in the blue BTN rail in line with row 1
 
 **Joystick wires** (your 5 female-to-male wires: female end onto the pin, male end into the board)
 
