@@ -162,7 +162,7 @@ code{font-size:.92em;background:var(--card);padding:1px 6px;border-radius:5px;ov
 // ===================================================================== wire colours
 const COL = {red: '#e53935', black: '#212121', orange: '#fb8c00', yellow: '#f2c200', green: '#43a047', blue: '#1e88e5', purple: '#8e24aa', grey: '#9e9e9e', white: '#ffffff', brown: '#795548'};
 const RAIL_BLUE = '#2f5bd3';
-const BANDS = {'220': ['#d32f2f','#d32f2f','#111','#111','#7b4a1e'], '330': ['#f57c00','#f57c00','#111','#111','#7b4a1e'],
+const BANDS = {'560': ['#388e3c','#1565c0','#7b4a1e','#c9a227'], '1k': ['#7b4a1e','#111','#d32f2f','#c9a227'], '220': ['#d32f2f','#d32f2f','#111','#111','#7b4a1e'], '330': ['#f57c00','#f57c00','#111','#111','#7b4a1e'],
   '2k': ['#d32f2f','#111','#111','#7b4a1e','#7b4a1e'], '5.1k': ['#388e3c','#7b4a1e','#111','#7b4a1e','#7b4a1e'], '10k': ['#7b4a1e','#111','#111','#d32f2f','#7b4a1e']};
 const cap = s => s[0].toUpperCase() + s.slice(1);
 
@@ -394,8 +394,10 @@ function resistor(p1, p2, v, lab) {
   const dx = p2.x - p1.x, dy = p2.y - p1.y, L = Math.hypot(dx, dy), ang = Math.atan2(dy, dx) * 180 / Math.PI;
   const mx = (p1.x + p2.x) / 2, my = (p1.y + p2.y) / 2, bl = Math.min(26, L * .7), bw = 9;
   let s = `<line x1="${p1.x}" y1="${p1.y}" x2="${p2.x}" y2="${p2.y}" stroke="#8d8d8d" stroke-width="2"/>`;
-  s += `<g transform="translate(${mx} ${my}) rotate(${ang})"><rect x="${-bl / 2}" y="${-bw / 2}" width="${bl}" height="${bw}" rx="4" fill="#8fb9e0" stroke="#5b83ab"/>`;
-  [-.34, -.19, -.04, .11, .35].forEach((f, i) => s += `<rect x="${f * bl - 1.3}" y="${-bw / 2}" width="2.6" height="${bw}" fill="${BANDS[v][i]}"/>`);
+  // beige 4-band (carbon) or blue 5-band (metal film), like the real ones
+  const beige = BANDS[v].length === 4;
+  s += `<g transform="translate(${mx} ${my}) rotate(${ang})"><rect x="${-bl / 2}" y="${-bw / 2}" width="${bl}" height="${bw}" rx="4" fill="${beige ? '#e8c79b' : '#8fb9e0'}" stroke="${beige ? '#a8865a' : '#5b83ab'}"/>`;
+  (beige ? [-.3, -.14, .02, .32] : [-.34, -.19, -.04, .11, .35]).forEach((f, i) => s += `<rect x="${f * bl - 1.3}" y="${-bw / 2}" width="2.6" height="${bw}" fill="${BANDS[v][i]}"/>`);
   s += `</g>`;
   if (lab) s += `<text x="${mx + 8}" y="${my + 4}" font-size="12" font-weight="800" fill="#333">${lab}</text>`;
   return s;
@@ -418,7 +420,9 @@ function wirePath(A, Z, down) {
 const W = (a, b, cn, text, sub) => ({t: 'wire', a, b, cn, text: `<span class="cn">${cap(cn)}</span> wire: ${text}`, sub});
 const L = (a, b, cn, text, sub) => ({t: 'wire', a, b, cn, text: `<span class="cn">${cap(cn)}</span> long wire: ${text}`, sub});
 const R = (a, b, cn, rib, text, sub) => ({t: 'wire', a, b, cn, text: `${rib} <span class="cn">${cn}</span>: ${text}`, sub});
-const LED_A = [31, 28, 25, 22, 19, 16, 13, 10];
+const LED_A = [31, 28, 25, 22, 19, 16, 13];   // 7 LEDs
+const LED_R = ['560', '560', '560', '560', '1k', '1k', '1k'];
+const R_NAME = {'560': '560 Ω', '1k': '1k'};
 const JOY_ROWS = {SW: 27, VRy: 26, VRx: 25, '+5V': 24, GND: 23};   // where the joystick's bent pins point
 
 const STEPS = [
@@ -456,7 +460,7 @@ const STEPS = [
            'Tape the 8 long wires into one bundle. The screen can go anywhere they reach, about 20 cm.',
            'Blank screen or solid blocks later on: turn the pot\'s white centre with a small screwdriver until the text is sharp.']},
 
-  {id: 'leds', title: 'LED bar and its chip', board: 'con', need: '74HC595 chip, 8 green LEDs (7 is fine), 8 × 330 Ω resistors, 15 jumper wires.',
+  {id: 'leds', title: 'LED bar and its chip', board: 'con', need: '74HC595 chip, your 7 green LEDs, four 560 Ω resistors (green, blue, brown, gold), three 1k (brown, black, red, gold), 14 jumper wires.',
     items: [
       {t: 'part', kind: 'chip', text: '<b>74HC595</b> across the middle gap, rows <b>40 to 33</b>', sub: 'Notch on the left (the row 40 end). Pins in 40e to 33e and 40f to 33f. Check it says 74HC595, not L293D.'},
       W('40a', 'T+@40', 'red', '<b>40a</b> → top + rail (chip power)'),
@@ -468,12 +472,12 @@ const STEPS = [
       W('R:D9', '36a', 'yellow', 'Arduino <b>D9</b> → <b>36a</b> (chip latch)'),
       ...LED_A.map((A, k) => ({t: 'part', kind: 'led', n: k + 1, A, C: A - 1, text: `LED ${k + 1}: long leg in <b>${A}g</b>, short leg in <b>${A - 1}g</b>`})),
       W('39b', '31f', 'green', '<b>39b</b> → <b>31f</b> (chip to LED 1)'),
-      ...[40, 39, 38, 37, 36, 35, 34].map((q, i) => ({...W(`${q}h`, `${LED_A[i + 1]}h`, 'green', `<b>${q}h</b> → <b>${LED_A[i + 1]}h</b> (chip to LED ${i + 2})`), down: true})),
-      ...LED_A.map((A, k) => ({t: 'res', a: `${A - 1}j`, b: `B-@${A - 1}`, v: '330', lab: k === 0 ? '330 Ω' : '', text: `<b>330 Ω</b> from <b>${A - 1}j</b> to the bottom − rail (LED ${k + 1})`})),
+      ...[40, 39, 38, 37, 36, 35].map((q, i) => ({...W(`${q}h`, `${LED_A[i + 1]}h`, 'green', `<b>${q}h</b> → <b>${LED_A[i + 1]}h</b> (chip to LED ${i + 2})`), down: true})),
+      ...LED_A.map((A, k) => ({t: 'res', a: `${A - 1}j`, b: `B-@${A - 1}`, v: LED_R[k], lab: k === 0 || k === 4 ? R_NAME[LED_R[k]] : '', text: `<b>${R_NAME[LED_R[k]]}</b> from <b>${A - 1}j</b> to the bottom − rail (LED ${k + 1})`, sub: k === 0 ? 'Beige, green, blue, brown, gold. LEDs 1 to 4 all use these.' : (k === 4 ? 'Beige, brown, black, red, gold. LEDs 5 to 7 use these, so they glow a bit softer.' : '')})),
     ],
     tips: ['LED long leg = +. It always goes in the row with the green wire from the chip.',
            'Short green wires from your box of cut wires are ideal for the chip-to-LED links. Any colour works if you run out of green.',
-           'Only 7 LEDs? Skip LED 8 and set <code>LED_COUNT</code> to 7 in Config.h.']},
+           'Got an 8th LED? Put it in 10g and 9g, run a green wire from 34h to 10h, use your spare 220 Ω from 9j to the rail, and set <code>LED_COUNT</code> to 8 in Config.h.']},
 
   {id: 'buzzer', title: 'Buzzer', board: 'con', need: 'The small passive buzzer and 2 jumper wires.',
     items: [

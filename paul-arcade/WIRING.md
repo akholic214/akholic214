@@ -85,18 +85,19 @@ Rows 7 to 10 (LCD pins 7 to 10) stay empty. Blank screen or solid blocks: turn t
 
 **Parts**
 - 74HC595 across the middle gap in **rows 40 to 33**, notch on the left (row 40 end): pins in 40e to 33e and 40f to 33f. Check it says 74HC595, not L293D.
-- 8 LEDs, long leg (+) first:
+- 7 green LEDs, long leg (+) first, each with its own resistor down to the bottom − rail:
 
-| LED | Long leg | Short leg | 330 Ω resistor |
+| LED | Long leg | Short leg | Resistor |
 |---|---|---|---|
-| 1 | 31g | 30g | 30j → bottom − rail |
-| 2 | 28g | 27g | 27j → bottom − rail |
-| 3 | 25g | 24g | 24j → bottom − rail |
-| 4 | 22g | 21g | 21j → bottom − rail |
-| 5 | 19g | 18g | 18j → bottom − rail |
-| 6 | 16g | 15g | 15j → bottom − rail |
-| 7 | 13g | 12g | 12j → bottom − rail |
-| 8 | 10g | 9g | 9j → bottom − rail |
+| 1 | 31g | 30g | 560 Ω, 30j → bottom − rail |
+| 2 | 28g | 27g | 560 Ω, 27j → bottom − rail |
+| 3 | 25g | 24g | 560 Ω, 24j → bottom − rail |
+| 4 | 22g | 21g | 560 Ω, 21j → bottom − rail |
+| 5 | 19g | 18g | 1k, 18j → bottom − rail |
+| 6 | 16g | 15g | 1k, 15j → bottom − rail |
+| 7 | 13g | 12g | 1k, 12j → bottom − rail |
+
+560 Ω: beige with green, blue, brown, gold. 1k: beige with brown, black, red, gold. LEDs 5 to 7 glow a little softer.
 
 **Wires**
 
@@ -116,9 +117,8 @@ Rows 7 to 10 (LCD pins 7 to 10) stay empty. Blank screen or solid blocks: turn t
 | green | 37h | 19h (LED 5) |
 | green | 36h | 16h (LED 6) |
 | green | 35h | 13h (LED 7) |
-| green | 34h | 10h (LED 8) |
 
-Only 7 LEDs? Leave out LED 8 and set `LED_COUNT` to 7 in `Config.h`.
+Got an 8th LED? Put it in 10g and 9g, run a green wire from 34h to 10h, use the spare 220 Ω from 9j to the rail, and set `LED_COUNT` to 8 in `Config.h`.
 
 ## 5. Buzzer (console)
 

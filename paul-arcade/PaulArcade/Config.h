@@ -73,7 +73,7 @@ const uint8_t MATRIX_ROTATION  = 0;     // 0 to 3: turns the 8x8 picture 90 degr
 const bool    MATRIX_MIRROR    = false; // true if the 8x8 picture is mirrored
 const bool    GRID_UPSIDE_DOWN = false; // true if the R4's own LED grid is upside down
 
-const uint8_t LED_COUNT    = 8;         // LEDs on the 74HC595 (7 works fine too)
+const uint8_t LED_COUNT    = 7;         // LEDs on the 74HC595 (8 if you add an eighth)
 const bool    LEDS_REVERSE = false;     // true if the LED bar fills from the wrong end
 
 
